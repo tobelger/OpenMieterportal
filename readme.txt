@@ -1,18 +1,19 @@
-=== OpenMieterportal ===
+=== Mietnivo Tenant Portal ===
 Contributors: tobelger
 Tags: tenant portal, property management, documents, meter readings, support
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: supportcandy
-Stable tag: 0.10.0
+Stable tag: 0.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 A shared account per tenancy for contracts, private documents, tenant enquiries and meter readings in WordPress.
 
 == Description ==
-OpenMieterportal adds a tenant portal to an existing WordPress website. Buildings and apartments retain their measuring points and meter history when tenants change.
+
+Mietnivo Tenant Portal adds a tenant portal to an existing WordPress website. Buildings and apartments retain their measuring points and meter history when tenants change.
 
 Features include:
 * One shared account per tenancy, with a single-use 16-character invitation valid for 30 days.
@@ -31,29 +32,30 @@ The interface supports WordPress translation functions. Existing technical table
 This plugin does not automatically transfer changes into external accounting software. A bank account entry is not a direct debit mandate. The communication agreement is a configurable starting text that the site operator must review for their actual use.
 
 == Installation ==
+
 1. Install and activate SupportCandy from WordPress.org.
-2. Install OpenMieterportal. Configure a private document directory owned by the PHP process (recommended permissions: 0700) before making documents available. Define BPM_PRIVATE_DIR in wp-config.php before wp-settings.php. There is no public uploads fallback.
-3. Activate on a separate test installation first. The new portal page containing [openmieterportal] starts private.
-4. Create an activation page with the same shortcode. Set its page ID in the bpm_activation_page_id option; the portal page ID is stored in bpm_page_id.
+2. Install Mietnivo Tenant Portal. Provision a separate read-only encryption key file as described in SECURITY.md and set MNVTP_KEY_FILE in the site configuration before storing profiles or documents. Encrypted documents are stored in a dedicated database table, never as public media attachments.
+3. Activate on a separate test installation first. The new portal page containing [mietnivo_tenant_portal] starts private.
+4. Create an activation page with the same shortcode. Set its page ID in the mnvtp_activation_page_id option; the portal page ID is stored in mnvtp_page_id.
 5. Set management branding, logo, address and communication wording in the portal administration. Review the agreement before enabling it.
-6. Configure SupportCandy categories and notifications. Set bpm_supportcandy_enabled to production to enable integration for normal tenant accounts.
+6. Configure SupportCandy categories and notifications. Set mnvtp_supportcandy_enabled to production to enable integration for normal tenant accounts.
 7. Configure and verify WordPress email delivery. Set up reliable execution of WP-Cron. Exclude portal, activation and download endpoints from page/CDN caches. Use HTTPS.
 8. Test invitation registration, two separate tenant accounts, own and foreign document requests, mail delivery and backup restoration before publishing pages or sending invitations.
 
 See README.md for commands and SECURITY.md for private storage, key setup, explicit encryption migration, key rotation, recovery and limitations. An update alone does not encrypt existing records. Key files must be separate from the database and inaccessible through every public hosting alias.
 
-== Privacy and security ==
+== Frequently Asked Questions ==
+
+= Privacy and security =
 The portal stores tenancy/contact information, bank details, rent components, documents, readings, communication choices, retrieval timestamps and security events. WordPress and SupportCandy store additional account and enquiry data.
 
-After explicit setup and migration, selected plugin-owned fields, account profiles and files in the private portal store are encrypted. Native WordPress/SupportCandy email addresses, native ticket subjects, messages and attachments, and some relationship/device/workflow metadata are not covered by that field encryption. SupportCandy attachments still require server-side HTTP protection and authorization. A full server or privileged WordPress compromise is outside the protection of at-rest encryption.
+After explicit setup and migration, selected plugin-owned fields, account profiles and document/photo blobs in the portal database are encrypted. Native WordPress/SupportCandy email addresses, native ticket subjects, messages and attachments, and some relationship/device/workflow metadata are not covered by that field encryption. SupportCandy attachments still require server-side HTTP protection and authorization. A full server or privileged WordPress compromise is outside the protection of at-rest encryption.
 
 PDFs are limited to 15 MB. Meter photos accept JPG/PNG up to 8 MB and 12 megapixels and are re-encoded without EXIF metadata. PDFs are checked against their stored SHA-256 and length before delivery. Corrections are new documents; existing PDFs cannot be edited or replaced through the portal. This does not provide an independent immutable archive or legal certification.
 
 Notifications are sent through the site's configured WordPress mail service. QR codes are generated locally; there is no external QR service or built-in telemetry. The configured email provider receives email recipients and notification content. Operators must configure appropriate retention, backups and privacy notices for WordPress, SupportCandy and any mail logging plugins.
 
 Access expires at most 25 months after a recorded tenancy end. This is an access limit, not automatic deletion of legally retained documents. Deactivation does not delete tenancy records or private files.
-
-== Frequently Asked Questions ==
 
 = Is a paid service required? =
 No. WordPress and the free SupportCandy base plugin provide the required platform. A working hosting and email setup is needed.
@@ -68,6 +70,12 @@ No. SECURITY.md lists the exact boundaries. Never assume that WordPress or Suppo
 No. Deactivation preserves records and files to avoid accidental loss. Review retention and take a backup before administrator-led removal.
 
 == Changelog ==
+
+= 0.11.0 =
+* Address directory review: unique project branding/prefixes, escaped login labels and WordPress-enqueued token scripts.
+* Remove salt-derived profile encryption and plugin-managed external key writes.
+* Store new document/photo uploads as encrypted database blobs; legacy directories are read-only.
+* Verify measuring-point migration in bounded batches.
 
 = 0.10.0 =
 * Prepare the distribution for WordPress.org with a neutral text domain, translation support, clearer setup/privacy documentation and a separate installable package.
@@ -86,5 +94,5 @@ No. Deactivation preserves records and files to avoid accidental loss. Review re
 
 == Upgrade Notice ==
 
-= 0.10.0 =
+= 0.11.0 =
 Back up before upgrading. Existing table names and shortcodes remain compatible. Encryption requires separate explicit configuration and migration; see SECURITY.md.

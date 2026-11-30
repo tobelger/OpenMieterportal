@@ -28,6 +28,10 @@ jobs:
           php tests/test-reading-display.php
           php tests/test-storage.php
           php tests/test-document-integrity.php
+      - name: Browser DOM checks
+        run: |
+          npm install --prefix /tmp/mnvtp-js --no-audit --no-fund jsdom@26.1.0
+          NODE_PATH=/tmp/mnvtp-js/node_modules node tests/test-browser-ui.cjs
       - name: Disposable WordPress installation
         run: |
           set -eu
@@ -38,16 +42,17 @@ jobs:
           php /tmp/wp-cli.phar config set DISABLE_WP_CRON true --raw --path=/tmp/omp-wp
           php /tmp/wp-cli.phar core install --path=/tmp/omp-wp --url=http://127.0.0.1:8974 --title='Disposable portal test' --admin_user=fixtureadmin --admin_password="$(openssl rand -hex 24)" --admin_email=fixture@example.test --skip-email
           php /tmp/wp-cli.phar plugin install supportcandy --activate --path=/tmp/omp-wp
-          ln -s "$GITHUB_WORKSPACE" /tmp/omp-wp/wp-content/plugins/openmieterportal
-          php /tmp/wp-cli.phar plugin activate openmieterportal --path=/tmp/omp-wp
+          ln -s "$GITHUB_WORKSPACE" /tmp/omp-wp/wp-content/plugins/mietnivo-tenant-portal
+          php /tmp/wp-cli.phar plugin activate mietnivo-tenant-portal --path=/tmp/omp-wp
       - name: Account, encryption and notification checks
         env:
-          BPM_TEST_WP_LOAD: /tmp/omp-wp/wp-load.php
+          MNVTP_TEST_WP_LOAD: /tmp/omp-wp/wp-load.php
         run: |
           set -eu
           php tests/test-account.php
           php tests/test-encryption.php
           php tests/test-submission.php
+          php tests/test-review.php
           php tests/test-consent-display.php
           php tests/test-meter-points.php
           php tests/test-pagination.php
@@ -62,6 +67,6 @@ jobs:
           python3 tools/build-package.py /tmp/openmieterportal.zip
           mkdir -p /tmp/omp-package
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/openmieterportal.zip').extractall('/tmp/omp-package')"
-          cp -R /tmp/omp-package/openmieterportal /tmp/omp-wp/wp-content/plugins/pcp-package
-          php /tmp/wp-cli.phar plugin check pcp-package --slug=openmieterportal --format=json --path=/tmp/omp-wp --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
+          cp -R /tmp/omp-package/mietnivo-tenant-portal /tmp/omp-wp/wp-content/plugins/pcp-package
+          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
           python3 tools/check-plugin-check.py /tmp/pcp-results.raw --baseline=tools/plugin-check-baseline.json

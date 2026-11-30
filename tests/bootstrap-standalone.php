@@ -8,4 +8,4 @@ if (!function_exists('wp_delete_file')) { function wp_delete_file($file) { if (i
 
 if (!function_exists('wp_is_writable')) { function wp_is_writable($path) { return is_writable($path); } }
 
-if (!function_exists('wp_unslash')) { function wp_unslash($value) { return is_array($value) ? array_map('wp_unslash', $value) : stripslashes($value); } }
+if (!function_exists('wp_unslash')) { function wp_unslash($mnvtp_value) { return is_array($mnvtp_value) ? array_map('wp_unslash', $mnvtp_value) : stripslashes($mnvtp_value); } }

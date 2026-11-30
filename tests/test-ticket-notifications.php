@@ -8,28 +8,28 @@ $filters=[];$households=[];$frequencies=[];$notices=[];
 function add_action(...$args) {}
 function add_shortcode(...$args) {}
 function add_filter($name,$fn,$priority=10,$accepted=1){global $filters;$filters[$name][$priority][]=[$fn,$accepted];}
-function apply_filters($name,$value,...$args){global $filters;$items=$filters[$name]??[];ksort($items);foreach($items as $callbacks)foreach($callbacks as [$fn,$n])$value=$fn(...array_slice([$value,...$args],0,$n));return $value;}
+function apply_filters($name,$mnvtp_value,...$args){global $filters;$items=$filters[$name]??[];ksort($items);foreach($items as $callbacks)foreach($callbacks as [$fn,$n])$mnvtp_value=$fn(...array_slice([$mnvtp_value,...$args],0,$n));return $mnvtp_value;}
 function __return_empty_array(){return [];}
 function is_email($email){return filter_var($email,FILTER_VALIDATE_EMAIL);}
-function get_option($key,$default=false){return $key==='wpsc-en-general'?['from-name'=>'Test','from-email'=>'sender@example.test','reply-to'=>'']:$default;}
+function get_option($mnvtp_key,$default=false){return $mnvtp_key==='wpsc-en-general'?['from-name'=>'Test','from-email'=>'sender@example.test','reply-to'=>'']:$default;}
 function get_userdata($uid){return new WP_User($uid);}
 function esc_url($url){return $url;}
 class WP_User{public $user_email='tenant@example.test';public function __construct(public $ID){}}
-class BPM_Portal{
+class MNVTP_Portal{
  static function household($uid){global $households;return $households[$uid]??null;}
- static function can_access($h){return $h->active;}
+ static function can_access($mnvtp_h){return $mnvtp_h->active;}
  static function url(){return 'https://example.test/portal/';}
 }
-class BPM_Account{
+class MNVTP_Account{
  static function frequency($uid){global $frequencies;return $frequencies[$uid]??'immediate';}
- static function notify($hid){global $notices;$notices[]=$hid;}
+ static function notify($mnvtp_hid){global $notices;$notices[]=$mnvtp_hid;}
 }
-class WPSC_Translations{static function get($key,$default){return $default;}}
+class WPSC_Translations{static function get($mnvtp_key,$default){return $default;}}
 class WPSC_Macros{static function replace($body,...$args){return $body;}}
 class WPSC_Ticket_Conditions{static function is_valid(...$args){return true;}}
 require $argv[2] ?? dirname(__DIR__).'/includes/class-tickets.php';
 require $argv[1];
-BPM_Tickets::boot();
+MNVTP_Tickets::boot();
 class ProbeNotification extends WPSC_Email_Notifications{
  public $raw_to=[];public $raw_cc=[];public $raw_bcc=[];
  public function set_subject(){$this->subject='Test';}
@@ -38,7 +38,7 @@ class ProbeNotification extends WPSC_Email_Notifications{
  public function set_bcc_addresses(){$this->bcc=apply_filters('wpsc_en_bcc_addresses',$this->raw_bcc,$this);}
 }
 $checks=0;
-function verify($ok,$label){global $checks;if(!$ok)throw new RuntimeException($label);$checks++;}
+function verify($ok,$mnvtp_label){global $checks;if(!$ok)throw new RuntimeException($mnvtp_label);$checks++;}
 function probe($reference,$active,$frequency,$to,$expected,$expected_notices,$cc=[]){
  global $households,$frequencies,$notices;
  $households=[1=>(object)['id'=>7,'reference'=>$reference,'active'=>$active]];$frequencies=[1=>$frequency];$notices=[];

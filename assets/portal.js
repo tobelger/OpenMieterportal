@@ -4,46 +4,46 @@
     const params = new URLSearchParams(window.location.hash.slice(1));
     const invitation = params.get('einladung');
     if (invitation && /^(?:[A-HJ-NP-Z2-9]{16}|[a-f0-9]{64})$/i.test(invitation)) {
-      const field = document.getElementById('bpm-code');
+      const field = document.getElementById('mnvtp-code');
       // Never send an invitation to a third-party QR service or put it in a query string.
       history.replaceState(null, '', window.location.pathname + window.location.search);
       if (field) {
         field.value = invitation;
-        document.getElementById('bpm-activation')?.scrollIntoView({ block: 'start' });
+        document.getElementById('mnvtp-activation')?.scrollIntoView({ block: 'start' });
       }
     }
   }
   consumeInvitation();
   window.addEventListener('hashchange', consumeInvitation);
-  for (const element of document.querySelectorAll('[data-bpm-qr]')) {
+  for (const element of document.querySelectorAll('[data-mnvtp-qr]')) {
     if (typeof qrcode !== 'function') continue;
     const qr = qrcode(0, 'M');
-    qr.addData(element.dataset.bpmQr);
+    qr.addData(element.dataset.mnvtpQr);
     qr.make();
     element.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
   }
-  document.getElementById('bpm-print')?.addEventListener('click', () => window.print());
+  document.getElementById('mnvtp-print')?.addEventListener('click', () => window.print());
 })();
 
 // Sort/filter only documents already authorized and rendered for this household.
 document.addEventListener('DOMContentLoaded',()=>{
- const table=document.getElementById('bpm-document-table');if(!table)return;
- const body=table.tBodies[0],type=document.getElementById('bpm-document-type'),search=document.getElementById('bpm-document-search'),result=document.getElementById('bpm-document-result');
- const filter=()=>{let visible=0;for(const row of body.rows){const match=(!type.value||row.dataset.category===type.value)&&row.textContent.toLocaleLowerCase(window.OpenMieterportalI18n?.locale||document.documentElement.lang||'de-DE').includes(search.value.toLocaleLowerCase(window.OpenMieterportalI18n?.locale||document.documentElement.lang||'de-DE').trim());row.hidden=!match;if(match)visible++;}result.textContent=(window.OpenMieterportalI18n?.documentCount||'%1$d von %2$d Dokumenten').replace('%1$d',String(visible)).replace('%2$d',String(body.rows.length));};
+ const table=document.getElementById('mnvtp-document-table');if(!table)return;
+ const body=table.tBodies[0],type=document.getElementById('mnvtp-document-type'),search=document.getElementById('mnvtp-document-search'),result=document.getElementById('mnvtp-document-result');
+ const filter=()=>{let visible=0;for(const row of body.rows){const match=(!type.value||row.dataset.category===type.value)&&row.textContent.toLocaleLowerCase(window.MietnivoPortalI18n?.locale||document.documentElement.lang||'de-DE').includes(search.value.toLocaleLowerCase(window.MietnivoPortalI18n?.locale||document.documentElement.lang||'de-DE').trim());row.hidden=!match;if(match)visible++;}result.textContent=(window.MietnivoPortalI18n?.documentCount||'%1$d von %2$d Dokumenten').replace('%1$d',String(visible)).replace('%2$d',String(body.rows.length));};
  type.addEventListener('change',filter);search.addEventListener('input',filter);
- table.querySelectorAll('[data-bpm-sort]').forEach(button=>button.addEventListener('click',()=>{const col=Number(button.dataset.bpmSort),head=button.closest('th'),ascending=head.getAttribute('aria-sort')!=='ascending';table.querySelectorAll('th[aria-sort]').forEach(th=>th.setAttribute('aria-sort','none'));head.setAttribute('aria-sort',ascending?'ascending':'descending');const rows=Array.from(body.rows);rows.sort((a,b)=>{const va=a.cells[col].dataset.sortValue||a.cells[col].textContent,vb=b.cells[col].dataset.sortValue||b.cells[col].textContent;return va.localeCompare(vb,window.OpenMieterportalI18n?.locale||document.documentElement.lang||'de',{numeric:true})*(ascending?1:-1);});body.append(...rows);filter();}));filter();
+ table.querySelectorAll('[data-mnvtp-sort]').forEach(button=>button.addEventListener('click',()=>{const col=Number(button.dataset.mnvtpSort),head=button.closest('th'),ascending=head.getAttribute('aria-sort')!=='ascending';table.querySelectorAll('th[aria-sort]').forEach(th=>th.setAttribute('aria-sort','none'));head.setAttribute('aria-sort',ascending?'ascending':'descending');const rows=Array.from(body.rows);rows.sort((a,b)=>{const va=a.cells[col].dataset.sortValue||a.cells[col].textContent,vb=b.cells[col].dataset.sortValue||b.cells[col].textContent;return va.localeCompare(vb,window.MietnivoPortalI18n?.locale||document.documentElement.lang||'de',{numeric:true})*(ascending?1:-1);});body.append(...rows);filter();}));filter();
 });
 
 // Enhance the existing section links to keyboard-accessible portal tabs.
 (() => {
   const init = () => {
-    const nav = document.querySelector('.bpm-portal .bpm-nav');
+    const nav = document.querySelector('.mnvtp-portal .mnvtp-nav');
     if (!nav) return;
-    const mainTabs = Array.from(nav.querySelectorAll('a[href^="#bpm-"]'));
-    const tabs = [...mainTabs, ...document.querySelectorAll('.bpm-user-menu a[href^="#bpm-"]')];
+    const mainTabs = Array.from(nav.querySelectorAll('a[href^="#mnvtp-"]'));
+    const tabs = [...mainTabs, ...document.querySelectorAll('.mnvtp-user-menu a[href^="#mnvtp-"]')];
     const pairs = tabs.map(tab => ({ tab, panel: document.getElementById(tab.hash.slice(1)) })).filter(pair => pair.panel);
     if (pairs.length !== tabs.length) return;
-    const pinned = document.querySelector('.bpm-communication-prompt');
+    const pinned = document.querySelector('.mnvtp-communication-prompt');
     nav.setAttribute('role', 'tablist');
     pairs.forEach(({tab, panel}) => {
       tab.id = `${panel.id}-tab`;
@@ -68,7 +68,7 @@ document.addEventListener('DOMContentLoaded',()=>{
         }
         if (panel !== pinned) panel.hidden = !selected;
       });
-      if (active.panel.id === 'bpm-messages' && typeof window.wpsc_reset_responsive_style === 'function') {
+      if (active.panel.id === 'mnvtp-messages' && typeof window.wpsc_reset_responsive_style === 'function') {
         // SupportCandy initialized inside a hidden tab measures zero width.
         requestAnimationFrame(() => { if (!active.panel.hidden) window.wpsc_reset_responsive_style(true); });
       }
@@ -113,36 +113,36 @@ document.addEventListener('DOMContentLoaded',()=>{
       });
     });
     // Links inside panels (for example profile changes) also open their target tab.
-    document.querySelector('.bpm-portal').addEventListener('click', event => {
-      const link = event.target.closest('a[href^="#bpm-"]');
+    document.querySelector('.mnvtp-portal').addEventListener('click', event => {
+      const link = event.target.closest('a[href^="#mnvtp-"]');
       if (link && !nav.contains(link) && pairs.some(pair => pair.tab.hash === link.hash)) {
         event.preventDefault();
         event.stopPropagation();
         navigate(link.hash);
-        const menu = link.closest('.bpm-user-menu');
+        const menu = link.closest('.mnvtp-user-menu');
         if (menu) menu.open = false;
       }
     }, true);
     window.addEventListener('hashchange', restore);
     window.addEventListener('popstate', restore);
     let emailToken = '';
-    try { emailToken = sessionStorage.getItem('bpmEmailConfirmation') || ''; } catch {}
-    const confirmation = document.getElementById('bpm-email-confirmation');
+    try { emailToken = sessionStorage.getItem('mnvtpEmailConfirmation') || ''; } catch {}
+    const confirmation = document.getElementById('mnvtp-email-confirmation');
     if (/^[a-f0-9]{64}$/.test(emailToken) && confirmation) {
       confirmation.hidden = false;
       confirmation.elements.email_token.value = emailToken;
-      confirmation.addEventListener('submit', () => { try { sessionStorage.removeItem('bpmEmailConfirmation'); } catch {} });
-      document.getElementById('bpm-email-dismiss')?.addEventListener('click', () => {
-        try { sessionStorage.removeItem('bpmEmailConfirmation'); } catch {}
+      confirmation.addEventListener('submit', () => { try { sessionStorage.removeItem('mnvtpEmailConfirmation'); } catch {} });
+      document.getElementById('mnvtp-email-dismiss')?.addEventListener('click', () => {
+        try { sessionStorage.removeItem('mnvtpEmailConfirmation'); } catch {}
         confirmation.hidden = true;
       });
     }
-    const userMenu = document.querySelector('.bpm-user-menu');
+    const userMenu = document.querySelector('.mnvtp-user-menu');
     document.addEventListener('click', event => { if (userMenu && !userMenu.contains(event.target)) userMenu.open = false; });
     document.addEventListener('keydown', event => { if (event.key === 'Escape' && userMenu?.open) { userMenu.open = false; userMenu.querySelector('summary').focus({preventScroll:true}); } });
-    const initialHash = emailToken && confirmation ? '#bpm-account-profile' : window.location.hash;
+    const initialHash = emailToken && confirmation ? '#mnvtp-account-profile' : window.location.hash;
     const ticketLink = new URLSearchParams(window.location.search).has('wpsc-section');
-    const firstHash = pairs.some(pair => pair.tab.hash === initialHash) ? initialHash : ticketLink ? '#bpm-messages' : pairs[0].tab.hash;
+    const firstHash = pairs.some(pair => pair.tab.hash === initialHash) ? initialHash : ticketLink ? '#mnvtp-messages' : pairs[0].tab.hash;
     history.replaceState(history.state, '', firstHash);
     select(firstHash);
   };

@@ -1,6 +1,10 @@
+# 0.11.0 – Directory review corrections
+
+Distinctive project name and identifiers, idempotent legacy identifier adapter, read-only operator-managed independent keys, encrypted database document storage, enqueued token bootstrap, escaped login labels, bounded meter migration and updated setup documentation. Legacy OMP2 encryption contexts remain unchanged.
+
 # Änderungen
 
-## 0.10.0
+## 0.11.0
 
 - Installationspaket unter `openmieterportal`, passende Textdomain, Übersetzungsfunktionen und POT-Katalog; technische Tabellen und Alt-Shortcodes bleiben kompatibel.
 - Englische Verzeichnis-Readme, technische Datenschutzhilfe im WordPress-Assistenten und dokumentierte Einrichtungs-/Verschlüsselungsgrenzen.
@@ -43,8 +47,8 @@
 
 ## 0.7.2
 
-- Produktbezeichnung OpenMieterportal in der Dokumentation vereinheitlicht.
-- Neuer Shortcode `[openmieterportal]`, einschließlich Styles und Schutz-Headern. Bestehende Installationen bleiben kompatibel.
+- Produktbezeichnung Mietnivo Tenant Portal in der Dokumentation vereinheitlicht.
+- Neuer Shortcode `[mietnivo_tenant_portal]`, einschließlich Styles und Schutz-Headern. Bestehende Installationen bleiben kompatibel.
 
 ## 0.7.1
 

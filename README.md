@@ -1,4 +1,4 @@
-# OpenMieterportal
+# Mietnivo Tenant Portal
 
 Ein quelloffenes WordPress-Plugin für die Verwaltung von Mietverhältnissen. Ein gemeinsamer Zugang je Mietpartei verbindet Vertragsübersicht, geschützte Dokumente, Anliegen und Zählerstände in einer bestehenden WordPress-Installation.
 
@@ -27,7 +27,7 @@ Lizenz: **GPL-2.0-or-later**. Es sind keine kostenpflichtigen Erweiterungen erfo
 | --- | --- |
 | WordPress | Ab 6.6, mit MySQL/MariaDB in einer von WordPress unterstützten Version |
 | PHP | Ab 8.1; `fileinfo`, `mbstring`, `openssl`, `gd` für Fotos |
-| [SupportCandy](https://wordpress.org/plugins/supportcandy/) | Separat installieren und aktivieren; kostenlose Basisversion, getestete Integration 3.5.6 |
+| [SupportCandy](https://wordpress.org/plugins/supportcandy/) | Separat installieren und aktivieren; kostenlose Basisversion, getestete Integration 3.5.7 |
 | QR-Code-Erzeugung | `qrcode-generator` 1.4.4, MIT-Lizenz, lokal enthalten |
 | E-Mail | Funktionierender WordPress-Mailversand; SMTP über einen passenden Mailserver empfohlen |
 | Aufgaben | WP-Cron; für zuverlässige Sammelhinweise regelmäßig durch einen Hosting-Cron ausführen lassen |
@@ -36,30 +36,30 @@ Lizenz: **GPL-2.0-or-later**. Es sind keine kostenpflichtigen Erweiterungen erfo
 
 ## Installation und Einrichtung
 
-Das Installationspaket wird mit `python3 tools/build-package.py /path/to/OpenMieterportal.zip` gebaut. Es enthält den neutralen Ordner `openmieterportal`, aber keine Tests, CI-Dateien oder Werkzeuge. Der technische PHP-Einstieg bleibt aus Kompatibilitätsgründen erhalten. Bestehende Installationen im alten Ordner dürfen den Ordner bei einem manuellen Update beibehalten; nicht beide Kopien gleichzeitig aktivieren. Für WordPress.org-Updates ist der kanonische Ordner zu verwenden.
+Das Installationspaket wird mit `python3 tools/build-package.py /path/to/Mietnivo-Tenant-Portal.zip` gebaut. Es enthält den neutralen Ordner `mietnivo-tenant-portal`, aber keine Tests, CI-Dateien oder Werkzeuge. Der technische PHP-Einstieg bleibt aus Kompatibilitätsgründen erhalten. Bestehende Installationen im alten Ordner dürfen den Ordner bei einem manuellen Update beibehalten; nicht beide Kopien gleichzeitig aktivieren. Für WordPress.org-Updates ist der kanonische Ordner zu verwenden.
 
 Die Oberfläche verwendet deutsche Ausgangstexte mit WordPress-Übersetzungsfunktionen; der POT-Katalog liegt unter `languages/`. Der WordPress-Datenschutzassistent erhält eine technische Formulierungshilfe, ohne eine veröffentlichte Erklärung zu verändern.
 
 1. SupportCandy aus dem WordPress-Pluginverzeichnis installieren und aktivieren.
 2. Plugin-ZIP über **Plugins > Plugin hinzufügen > Plugin hochladen** installieren. Bei einem Update den bestehenden technischen Pluginordner beibehalten.
-3. Geschützten Speicher außerhalb sämtlicher öffentlich erreichbarer Verzeichnisse anlegen. Empfohlen: Verzeichnis `0700`, Eigentümer der PHP-Prozess.
+3. Einen unabhängigen Datenschlüssel als Betreiber außerhalb WordPress erzeugen und außerhalb sämtlicher öffentlicher Webverzeichnisse bereitstellen. Dateimodus `0600`, Verzeichnis `0700`; siehe SECURITY.md. Neue Dokumente benötigen keinen Dateispeicher.
 4. In `wp-config.php`, vor `wp-settings.php`, konfigurieren:
 
 ```php
-define('BPM_PRIVATE_DIR', '/absoluter/privater/pfad/portal-dokumente');
-// Falls das Hosting ein öffentliches Hauptverzeichnis oberhalb von WordPress hat:
-define('BPM_PUBLIC_ROOT', '/absoluter/oeffentlicher/hosting-hauptordner');
+define('MNVTP_KEY_FILE', '/absolute/private/operator-managed/keys.json');
 ```
 
-5. Auf einer Testkopie aktivieren. Eine neue Portalseite mit `[openmieterportal]` wird zunächst privat angelegt.
-6. Eine eigene Aktivierungsseite mit demselben Shortcode anlegen und ihre ID in `bpm_activation_page_id` hinterlegen, beispielsweise über WP-CLI:
+Neue Dokumente liegen verschlüsselt in der Datenbank. Es wird kein Dokumentenordner benötigt. Schlüssel außerhalb der öffentlichen Verzeichnisse vom Betreiber erzeugen und nur lesbar bereitstellen. Für die Übernahme alter Kontoprofile, Bestandsdateien und Offline-Schlüsselrotation gilt SECURITY.md.
+
+5. Auf einer Testkopie aktivieren. Eine neue Portalseite mit `[mietnivo_tenant_portal]` wird zunächst privat angelegt.
+6. Eine eigene Aktivierungsseite mit demselben Shortcode anlegen und ihre ID in `mnvtp_activation_page_id` hinterlegen, beispielsweise über WP-CLI:
 
 ```sh
-wp option update bpm_activation_page_id 123
-wp option update bpm_supportcandy_enabled production
+wp option update mnvtp_activation_page_id 123
+wp option update mnvtp_supportcandy_enabled production
 ```
 
-`123` ist durch die tatsächliche Seiten-ID zu ersetzen. Die bestehende Portal-ID steht in `bpm_page_id`. SupportCandy-Kategorien und Mailbenachrichtigungen separat einrichten.
+`123` ist durch die tatsächliche Seiten-ID zu ersetzen. Die bestehende Portal-ID steht in `mnvtp_page_id`. SupportCandy-Kategorien und Mailbenachrichtigungen separat einrichten.
 
 7. Portal und Aktivierungsseite nach der Prüfung veröffentlichen. Portal, Aktivierung und Downloadendpunkte von Seiten-/CDN-Caches ausnehmen. HTTPS einsetzen.
 8. Vor Versand von Einladungen Registrierung, eigene und fremde Dokumentabrufe, Mailzustellung und Wiederherstellung mit erfundenen Testkonten prüfen.
@@ -68,7 +68,7 @@ wp option update bpm_supportcandy_enabled production
 
 Verwaltungsname, Anschrift, Logo, Kontaktdaten und Kommunikationsvereinbarung werden in der Portalverwaltung eingestellt. Das Plugin verändert keine Theme-Menüs, Widgets oder Divi-Seitenvorlagen. Die Veröffentlichung enthält keine Mieterdaten oder Zugangsdaten.
 
-OpenMieterportal verwendet den Shortcode `[openmieterportal]`. Bestehende Installationen und bereits eingerichtete Seiten bleiben bei einem Update kompatibel; vorhandene Datenbanktabellen werden beibehalten.
+Mietnivo Tenant Portal verwendet den Shortcode `[mietnivo_tenant_portal]`. Bestehende Installationen und bereits eingerichtete Seiten bleiben bei einem Update kompatibel; vorhandene Datenbanktabellen werden beibehalten.
 
 ## Betrieb
 
@@ -93,16 +93,16 @@ php tests/test-storage.php
 php tests/test-document-integrity.php
 ```
 
-Der Account-Integrationstest benötigt eine **ausschließlich lokale, wegwerfbare WordPress-Testinstallation**. Den Pfad zur `wp-load.php` über `BPM_TEST_WP_LOAD` angeben. Der Test erzeugt und entfernt ausschließlich eigene Testkonten, fängt alle E-Mails ab und lehnt nicht lokale Installationen ab.
+Der Account-Integrationstest benötigt eine **ausschließlich lokale, wegwerfbare WordPress-Testinstallation**. Den Pfad zur `wp-load.php` über `MNVTP_TEST_WP_LOAD` angeben. Der Test erzeugt und entfernt ausschließlich eigene Testkonten, fängt alle E-Mails ab und lehnt nicht lokale Installationen ab.
 
 ```sh
-BPM_TEST_WP_LOAD=/path/to/local/wordpress/wp-load.php php tests/test-account.php
+MNVTP_TEST_WP_LOAD=/path/to/local/wordpress/wp-load.php php tests/test-account.php
 ```
 
 Der Verschlüsselungstest benötigt ebenfalls die isolierte lokale WordPress-Datenbank, erzeugt nur synthetische Daten und fängt E-Mails ab:
 
 ```sh
-BPM_TEST_WP_LOAD=/path/to/local/wordpress/wp-load.php php tests/test-encryption.php
+MNVTP_TEST_WP_LOAD=/path/to/local/wordpress/wp-load.php php tests/test-encryption.php
 ```
 
 Weitere Tests der konkreten Hosting- und Theme-Integration bleiben umgebungsspezifisch. Bei Änderungen insbesondere die Trennung der Mietparteien, E-Mail-Bestätigung, Dateischutz und SupportCandy-Zugriffe erneut prüfen.

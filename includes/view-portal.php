@@ -32,7 +32,7 @@ $mnvtp_endpoint = admin_url('admin-post.php');
   <section class="mnvtp-card"><h3><?php echo  MNVTP_Portal::manager() ? esc_html__('Verwaltungszugang', 'mietnivo-tenant-portal') : esc_html__('Zugang nicht verfügbar', 'mietnivo-tenant-portal') ?></h3>
     <p><?php echo  MNVTP_Portal::manager() ? 'Mietparteien, Einladungen und Inhalte verwalten Sie im WordPress-Verwaltungsbereich. Ihr Verwalterkonto wird keiner Mietpartei zugeordnet.' : esc_html__('Für dieses Konto ist der Mieterzugang noch nicht aktiviert, gesperrt oder die Zugangsfrist ist abgelaufen. Bitte verwenden Sie den Bestätigungslink aus Ihrer E-Mail oder wenden Sie sich an die Verwaltung.', 'mietnivo-tenant-portal') ?></p>
     <?php if (MNVTP_Portal::manager()) :
-        ?><a class="mnvtp-button" href="<?php echo  esc_url(admin_url('admin.php?page=belger-mieterportal')) ?>"><?php echo esc_html__('Portal verwalten', 'mietnivo-tenant-portal'); ?></a><?php
+        ?><a class="mnvtp-button" href="<?php echo  esc_url(admin_url('admin.php?page=mietnivo-tenant-portal')) ?>"><?php echo esc_html__('Portal verwalten', 'mietnivo-tenant-portal'); ?></a><?php
     endif; ?>
     <p><a href="<?php echo  esc_url(wp_logout_url(MNVTP_Portal::url())) ?>"><?php echo esc_html__('Abmelden', 'mietnivo-tenant-portal'); ?></a></p>
   </section>

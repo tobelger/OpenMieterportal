@@ -26,8 +26,6 @@ jobs:
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
           php tests/test-domain.php
           php tests/test-reading-display.php
-          php tests/test-storage.php
-          php tests/test-document-integrity.php
       - name: Browser DOM checks
         run: |
           npm install --prefix /tmp/mnvtp-js --no-audit --no-fund jsdom@26.1.0
@@ -49,6 +47,7 @@ jobs:
           MNVTP_TEST_WP_LOAD: /tmp/omp-wp/wp-load.php
         run: |
           set -eu
+          php tests/test-document-integrity.php
           php tests/test-account.php
           php tests/test-encryption.php
           php tests/test-submission.php

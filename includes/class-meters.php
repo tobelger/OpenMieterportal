@@ -264,8 +264,8 @@ final class MNVTP_Meters
             return $new_id;
         });
     }
-    /** Compatibility with the previous apartment form and existing admin entry points. */
-    public static function legacy_save(int $unit_id, array $data): int
+    /** Save a device through the apartment editor with measuring-point validation. */
+    public static function save_apartment_device(int $unit_id, array $data): int
     {
         self::manager();
         global $wpdb;
@@ -278,7 +278,7 @@ final class MNVTP_Meters
             }if (!$m->point_id) {
                 self::migrate();
             }$pid = (int)$wpdb->get_var($wpdb->prepare('SELECT point_id FROM %i WHERE id=%d', MNVTP_Portal::table('meters'), $id));
-            // Legacy form edits are still subject to the same point and device guards.
+            // Apartment edits use the same measuring-point and device guards.
             $mnvtp_p = self::point($pid, $unit_id);
             if (($data['unit'] ?? $mnvtp_p->unit) !== $mnvtp_p->unit) {
                 throw new InvalidArgumentException(esc_html__('Bitte die Einheit an der Messstelle prüfen.', 'mietnivo-tenant-portal'));

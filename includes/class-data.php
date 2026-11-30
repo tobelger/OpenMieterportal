@@ -15,12 +15,12 @@ final class MNVTP_Data
     private static function name(string $table): string
     {
         global $wpdb;
-        return str_starts_with($table, MNVTP_Compat::table_prefix()) ? substr($table, strlen(MNVTP_Compat::table_prefix())) : '';
+        return str_starts_with($table, ($wpdb->prefix . 'mnvtp_')) ? substr($table, strlen(($wpdb->prefix . 'mnvtp_'))) : '';
     }
     private static function primary(string $sql): string
     {
         global $wpdb;
-        preg_match('/\bFROM\s+`?(' . preg_quote(MNVTP_Compat::table_prefix(), '/') . '[a-z_]+)`?/i', $sql, $m);
+        preg_match('/\bFROM\s+`?(' . preg_quote(($wpdb->prefix . 'mnvtp_'), '/') . '[a-z_]+)`?/i', $sql, $m);
         return isset($m[1]) ? $m[1] : '';
     }
     public static function row($sql, $output = OBJECT, $y = 0)

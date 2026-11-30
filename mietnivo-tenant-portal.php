@@ -4,7 +4,7 @@
  * Plugin Name: Mietnivo Tenant Portal
  * Plugin URI: https://github.com/tobelger/OpenMieterportal
  * Description: Ein Zugang je Mietpartei: Einladungen, Dokumente, Nachrichten und Zählerstandsmeldungen.
- * Version: 0.11.0
+ * Version: 0.12.1
  * Requires at least: 6.6
  * Requires PHP: 8.1
  * Requires Plugins: supportcandy
@@ -15,9 +15,7 @@
  */
 
 defined('ABSPATH') || exit;
-require_once __DIR__ . '/includes/class-compat.php';
-MNVTP_Compat::configuration();
-define('MNVTP_VERSION', '0.11.0');
+define('MNVTP_VERSION', '0.12.1');
 defined('MNVTP_FILE') || define('MNVTP_FILE', __FILE__);
 require_once __DIR__ . '/includes/class-domain.php';
 require_once __DIR__ . '/includes/class-crypto.php';
@@ -25,8 +23,8 @@ require_once __DIR__ . '/includes/class-data.php';
 require_once __DIR__ . '/includes/class-security.php';
 require_once __DIR__ . '/includes/class-settings.php';
 require_once __DIR__ . '/includes/class-privacy.php';
-require_once __DIR__ . '/includes/class-migration.php';
-MNVTP_Migration::boot();
+require_once __DIR__ . '/includes/class-maintenance.php';
+MNVTP_Maintenance::boot();
 require_once __DIR__ . '/includes/class-rent-terms.php';
 require_once __DIR__ . '/includes/class-storage.php';
 require_once __DIR__ . '/includes/class-portal.php';
@@ -38,7 +36,6 @@ require_once __DIR__ . '/includes/class-tickets.php';
 register_activation_hook(__FILE__, ['MNVTP_Portal', 'activate']);
 register_deactivation_hook(__FILE__, ['MNVTP_Portal', 'deactivate']);
 add_action('plugins_loaded', static function () {
-    add_action('init', [MNVTP_Compat::class, 'migrate'], -100);
     MNVTP_Portal::boot();
     MNVTP_Security::boot();
     MNVTP_Privacy::boot();

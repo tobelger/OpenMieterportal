@@ -32,14 +32,14 @@ try {
     $wpdb->insert(MNVTP_Portal::table('file_blobs'),['storage_key'=>$other,'payload'=>$raw]);
     review_reject(fn()=>MNVTP_Storage::plaintext($other),'Copied ciphertext denied at different storage key');
     $keyhash=hash_file('sha256',MNVTP_KEY_FILE);
-    review_reject(fn()=>MNVTP_Migration::rotate(),'Plugin never rotates operator-managed key file');
+
     review_check(hash_file('sha256',MNVTP_KEY_FILE)===$keyhash,'Key file unchanged');
-    review_reject(fn()=>MNVTP_Account::decrypt(base64_encode(random_bytes(64)),1),'Legacy salt-derived profile fails closed');
+    review_reject(fn()=>MNVTP_Account::decrypt(base64_encode(random_bytes(64)),1),'Unknown profile format fails closed');
     wp_set_current_user(0);
     $_SERVER["HTTP_HOST"]="127.0.0.1:8974";
     $_SERVER["SERVER_NAME"]="127.0.0.1";
     $filter=static fn($mnvtp_value,$text,$domain)=>$domain==='mietnivo-tenant-portal' && in_array($text,['Passwort','Anmelden','E-Mail-Adresse oder Benutzername'],true) ? '<img src=x onerror=alert(1)>' : $mnvtp_value;
-    add_filter('gettext',$filter,10,3);$html=do_shortcode('[belger_admin_login]');remove_filter('gettext',$filter,10);
+    add_filter('gettext',$filter,10,3);$html=do_shortcode('[mnvtp_admin_login]');remove_filter('gettext',$filter,10);
     review_check(!str_contains($html,'<img src=x') && str_contains($html,'&lt;img'),'Login label translations escaped');
     $old_query=$GLOBALS['wp_query'];
     $GLOBALS['wp_query']=new WP_Query();
@@ -53,6 +53,10 @@ try {
     $bootstrap=strpos($head,'token-bootstrap.js');$later=strpos($head,'<!--later-theme-probe-->');
     review_check($bootstrap!==false && $later!==false && $bootstrap<$later,'Enqueued security bootstrap precedes later theme head callbacks');
     review_check(substr_count($head,'token-bootstrap.js')===1,'WordPress prints security bootstrap only once');
+    $localized=wp_scripts()->get_data('mnvtp-portal','data');
+    if(!preg_match('/var MietnivoPortalI18n = (\{[^\n]*?\});/',$localized,$match))throw new RuntimeException('Missing JS localization');
+    $messages=json_decode($match[1],true,16,JSON_THROW_ON_ERROR);
+    review_check(sprintf($messages['documentCount'],1,2)==='1 von 2 Dokumenten','Server localization preserves the JS document-count placeholder contract');
     MNVTP_Storage::discard_unlinked($mnvtp_key);
     review_check(!$wpdb->get_var($wpdb->prepare('SELECT storage_key FROM %i WHERE storage_key=%s',MNVTP_Portal::table('file_blobs'),$mnvtp_key)),'Failed unlinked upload can be discarded');
     wp_set_current_user(get_users(['role'=>'administrator','number'=>1])[0]->ID);

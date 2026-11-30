@@ -22,7 +22,7 @@ const markup = `<!doctype html><html lang="de"><body>
 </section><section id="mnvtp-account-settings">Einstellungen</section></div></body></html>`;
 async function open(fragment) {
  const dom = new JSDOM(markup, {url:'https://example.test/mieterportal/'+fragment,runScripts:'outside-only',pretendToBeVisual:true});
- const w=dom.window; w.scrollTo=()=>{}; w.HTMLElement.prototype.scrollIntoView=()=>{};
+ const w=dom.window; w.MietnivoPortalI18n={documentCount:'Shown %1$d of %2$d',locale:'de-DE'}; w.scrollTo=()=>{}; w.HTMLElement.prototype.scrollIntoView=()=>{};
  const errors=[]; w.addEventListener('error',e=>errors.push(e.error));
  const ready=new Promise(resolve=>w.document.addEventListener('DOMContentLoaded',resolve,{once:true}));
  for(const name of ['token-bootstrap.js','qrcode.js','portal.js'])w.eval(fs.readFileSync(path.join(root,'assets',name),'utf8'));
@@ -42,6 +42,7 @@ async function open(fragment) {
  check(body.rows[0].textContent==='Zeta','Second click reverses document sort');
  const type=d.getElementById('mnvtp-document-type');type.value='vertrag';type.dispatchEvent(new w.Event('change'));
  check(Array.from(body.rows).filter(r=>!r.hidden).length===1,'Document type filter works');
+ check(d.getElementById('mnvtp-document-result').textContent==='Shown 1 of 2','Document counter consumes the localized format');
  const search=d.getElementById('mnvtp-document-search');search.value='missing';search.dispatchEvent(new w.Event('input'));
  check(Array.from(body.rows).every(r=>r.hidden),'Text filter combines with type');
  d.querySelector('.mnvtp-user-menu a').click();

@@ -2,7 +2,7 @@
 
 defined('ABSPATH') || exit;
 /** Explicit CLI-only maintenance. Never run bulk encryption during a page request. */
-final class MNVTP_Migration
+final class MNVTP_Maintenance
 {
     public static function run(): array
     {
@@ -44,33 +44,18 @@ final class MNVTP_Migration
                 }
             }
         }
-        $result['files'] = MNVTP_Storage::migrate_files();
+        $result['files'] = MNVTP_Storage::reencrypt();
         $result['key_id'] = MNVTP_Crypto::key_id();
         update_option('mnvtp_security_migration_report', $result, false);
         MNVTP_Portal::event('security_encryption_migrated');
         return $result;
     }
-    public static function rotate(): array
-    {
-        if (!defined('WP_CLI') || !WP_CLI) {
-            throw new RuntimeException(esc_html__('Geschützter Wartungszugang erforderlich.', 'mietnivo-tenant-portal'));
-        }
-        // Keys are operator-managed read-only configuration, never written by the plugin.
-        throw new RuntimeException(esc_html__('Schlüsselwechsel erfolgt offline außerhalb von WordPress. Siehe SECURITY.md; anschließend security-migrate ausführen.', 'mietnivo-tenant-portal'));
-    }
     public static function boot(): void
     {
         if (defined('WP_CLI') && WP_CLI) {
-            WP_CLI::add_command('openmieterportal security-migrate', static function () {
+            WP_CLI::add_command('mietnivo security-reencrypt', static function () {
                 try {
                     WP_CLI::line(wp_json_encode(self::run()));
-                } catch (Throwable $e) {
-                    WP_CLI::error($e->getMessage());
-                }
-            });
-            WP_CLI::add_command('openmieterportal security-rotate', static function () {
-                try {
-                    WP_CLI::line(wp_json_encode(self::rotate()));
                 } catch (Throwable $e) {
                     WP_CLI::error($e->getMessage());
                 }

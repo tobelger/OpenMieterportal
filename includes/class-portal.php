@@ -7,7 +7,7 @@ final class MNVTP_Portal
     public static function table(string $name): string
     {
         global $wpdb;
-        return MNVTP_Compat::table_prefix() . $name;
+        return $wpdb->prefix . 'mnvtp_' . $name;
     }
     public static function now(): string
     {
@@ -118,14 +118,12 @@ final class MNVTP_Portal
                 exit;
             }
         }, 1);
-        add_shortcode('belger_admin_login', static function () {
+        add_shortcode('mnvtp_admin_login', static function () {
             if (is_user_logged_in()) {
-                return '<div class="mnvtp-portal"><section class="mnvtp-card"><h2>' . esc_html__('Verwaltungszugang', 'mietnivo-tenant-portal') . '</h2><a class="mnvtp-button" href="' . esc_url(self::manager() ? admin_url('admin.php?page=belger-mieterportal') : self::url()) . ('">' . esc_html__('Verwaltung öffnen', 'mietnivo-tenant-portal') . '</a></section></div>');
+                return '<div class="mnvtp-portal"><section class="mnvtp-card"><h2>' . esc_html__('Verwaltungszugang', 'mietnivo-tenant-portal') . '</h2><a class="mnvtp-button" href="' . esc_url(self::manager() ? admin_url('admin.php?page=mietnivo-tenant-portal') : self::url()) . ('">' . esc_html__('Verwaltung öffnen', 'mietnivo-tenant-portal') . '</a></section></div>');
             }
-            return '<div class="mnvtp-portal"><section class="mnvtp-card"><h2>' . esc_html__('Verwaltungszugang', 'mietnivo-tenant-portal') . '</h2>' . wp_login_form(['echo' => false,'redirect' => admin_url('admin.php?page=belger-mieterportal'),'label_username' => esc_html__('E-Mail-Adresse oder Benutzername', 'mietnivo-tenant-portal'),'label_password' => esc_html__('Passwort', 'mietnivo-tenant-portal'),'label_log_in' => esc_html__('Anmelden', 'mietnivo-tenant-portal')]) . '</section></div>';
+            return '<div class="mnvtp-portal"><section class="mnvtp-card"><h2>' . esc_html__('Verwaltungszugang', 'mietnivo-tenant-portal') . '</h2>' . wp_login_form(['echo' => false,'redirect' => admin_url('admin.php?page=mietnivo-tenant-portal'),'label_username' => esc_html__('E-Mail-Adresse oder Benutzername', 'mietnivo-tenant-portal'),'label_password' => esc_html__('Passwort', 'mietnivo-tenant-portal'),'label_log_in' => esc_html__('Anmelden', 'mietnivo-tenant-portal')]) . '</section></div>';
         });
-        add_shortcode('belger_mieterportal', [self::class, 'render']); // Existing installations.
-        add_shortcode('openmieterportal', [self::class, 'render']); // Existing page content.
         add_shortcode('mietnivo_tenant_portal', [self::class, 'render']);
         // Handle our signed endpoint before legacy child-theme admin redirects.
         add_action('admin_init', static function () {
@@ -172,7 +170,6 @@ final class MNVTP_Portal
 
     public static function activate(): void
     {
-        MNVTP_Compat::migrate();
         global $wpdb;
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
         $cc = $wpdb->get_charset_collate();
@@ -212,7 +209,7 @@ final class MNVTP_Portal
             }
         }
         if (!get_option('mnvtp_admin_login_page_id')) {
-            $admin_page = wp_insert_post(['post_type' => 'page','post_status' => 'publish','post_title' => __('Verwaltungszugang', 'mietnivo-tenant-portal'),'post_name' => 'admin-login','post_content' => '[belger_admin_login]','comment_status' => 'closed']);
+            $admin_page = wp_insert_post(['post_type' => 'page','post_status' => 'publish','post_title' => __('Verwaltungszugang', 'mietnivo-tenant-portal'),'post_name' => 'admin-login','post_content' => '[mnvtp_admin_login]','comment_status' => 'closed']);
             if ($admin_page && !is_wp_error($admin_page)) {
                 update_option('mnvtp_admin_login_page_id', $admin_page);
             }
@@ -302,7 +299,7 @@ final class MNVTP_Portal
     }
     public static function private_headers(): void
     {
-        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'belger_mieterportal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'openmieterportal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'belger_admin_login'))) {
+        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
             self::headers();
         }
     }
@@ -325,18 +322,18 @@ final class MNVTP_Portal
     public static function token_assets(): void
     {
         $content = (string)get_post_field('post_content', get_queried_object_id());
-        if (is_singular() && (has_shortcode($content, 'mietnivo_tenant_portal') || has_shortcode($content, 'openmieterportal') || has_shortcode($content, 'belger_mieterportal') || has_shortcode($content, 'belger_admin_login'))) {
+        if (is_singular() && (has_shortcode($content, 'mietnivo_tenant_portal') || has_shortcode($content, 'mnvtp_admin_login'))) {
             wp_enqueue_script('mnvtp-token-bootstrap', plugins_url('assets/token-bootstrap.js', MNVTP_FILE), [], MNVTP_VERSION, false);
         }
     }
     public static function assets(): void
     {
-        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'belger_mieterportal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'openmieterportal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'belger_admin_login'))) {
+        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
             wp_enqueue_style('mnvtp-portal', plugins_url('assets/portal.css', MNVTP_FILE), [], MNVTP_VERSION);
             wp_enqueue_script('mnvtp-portal', plugins_url('assets/portal.js', MNVTP_FILE), [], MNVTP_VERSION, true);
             wp_localize_script('mnvtp-portal', 'MietnivoPortalI18n', [
                 /* translators: 1: number of visible documents, 2: total documents. */
-                'documentCount' => __('%1$mnvtp_d von %2$mnvtp_d Dokumenten', 'mietnivo-tenant-portal'),
+                'documentCount' => __('%1$d von %2$d Dokumenten', 'mietnivo-tenant-portal'),
                 'locale' => str_replace('_', '-', determine_locale()),
             ]);
         }
@@ -663,7 +660,7 @@ Diese E-Mail enthält aus Datenschutzgründen keine Nachrichtentexte oder Dokume
     {
         global $wpdb;
         ob_start();
-        $atts = shortcode_atts(['header' => 'on'], (array)$atts, 'belger_mieterportal');
+        $atts = shortcode_atts(['header' => 'on'], (array)$atts, 'mietnivo_tenant_portal');
         $show_header = $atts['header'] !== 'off';
         require __DIR__ . '/view-portal.php';
         return (string) ob_get_clean();

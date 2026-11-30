@@ -47,7 +47,7 @@ final class MNVTP_Crypto
     }
     public static function sealed(string $mnvtp_value): bool
     {
-        return str_starts_with($mnvtp_value, 'OMP2.');
+        return str_starts_with($mnvtp_value, 'MNV1.');
     }
     public static function seal(string $plain, string $scope): string
     {
@@ -55,11 +55,11 @@ final class MNVTP_Crypto
         $id = $ring['active'];
         $iv = random_bytes(12);
         $tag = '';
-        $cipher = openssl_encrypt($plain, 'aes-256-gcm', base64_decode($ring['keys'][$id], true), OPENSSL_RAW_DATA, $iv, $tag, 'OpenMieterportal/v2/' . $scope, 16);
+        $cipher = openssl_encrypt($plain, 'aes-256-gcm', base64_decode($ring['keys'][$id], true), OPENSSL_RAW_DATA, $iv, $tag, 'Mietnivo/v1/' . $scope, 16);
         if ($cipher === false) {
             throw new RuntimeException(esc_html__('Die Verschlüsselung ist fehlgeschlagen.', 'mietnivo-tenant-portal'));
         }
-        return 'OMP2.' . base64_encode(json_encode(['k' => $id,'n' => base64_encode($iv),'t' => base64_encode($tag),'c' => base64_encode($cipher)], JSON_THROW_ON_ERROR));
+        return 'MNV1.' . base64_encode(json_encode(['k' => $id,'n' => base64_encode($iv),'t' => base64_encode($tag),'c' => base64_encode($cipher)], JSON_THROW_ON_ERROR));
     }
     public static function open(string $mnvtp_value, string $scope): string
     {
@@ -79,7 +79,7 @@ final class MNVTP_Crypto
         if ($iv === false || strlen($iv) !== 12 || $tag === false || strlen($tag) !== 16 || $cipher === false) {
             throw new RuntimeException(esc_html__('Der verschlüsselte Datensatz ist ungültig.', 'mietnivo-tenant-portal'));
         }
-        $plain = openssl_decrypt($cipher, 'aes-256-gcm', base64_decode($ring['keys'][$id], true), OPENSSL_RAW_DATA, $iv, $tag, 'OpenMieterportal/v2/' . $scope);
+        $plain = openssl_decrypt($cipher, 'aes-256-gcm', base64_decode($ring['keys'][$id], true), OPENSSL_RAW_DATA, $iv, $tag, 'Mietnivo/v1/' . $scope);
         if ($plain === false) {
             throw new RuntimeException(esc_html__('Die Echtheitsprüfung der verschlüsselten Daten ist fehlgeschlagen.', 'mietnivo-tenant-portal'));
         }

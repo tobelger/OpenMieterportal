@@ -1,7 +1,7 @@
 <?php
 if (PHP_SAPI !== 'cli') { http_response_code(403); exit; }
 $root='/tmp/mnvtp-encryption-'.bin2hex(random_bytes(6));mkdir($root,0700);mkdir($root.'/files',0700);
-define('MNVTP_KEY_FILE',$root.'/keys.json');define('MNVTP_PRIVATE_DIR',$root.'/files');
+define('MNVTP_KEY_FILE',$root.'/keys.json');
 $id=bin2hex(random_bytes(8));file_put_contents(MNVTP_KEY_FILE,json_encode(['active'=>$id,'keys'=>[$id=>base64_encode(random_bytes(32))]]));chmod(MNVTP_KEY_FILE,0600);
 require getenv('MNVTP_TEST_WP_LOAD') ?: '/tmp/belger-portal-runtime/wordpress/wp-load.php';
 if(!str_starts_with(home_url(),'http://127.0.0.1:'))throw new RuntimeException('Local fixture only');
@@ -11,7 +11,7 @@ function secure_reject(callable $fn){try{$fn();}catch(RuntimeException|InvalidAr
 $wpdb->query('START TRANSACTION');
 try{
  $plain='Sensitive test data';$box=MNVTP_Crypto::seal($plain,'row/test/1');secure_check(!str_contains($box,$plain),'ciphertext');secure_check(MNVTP_Crypto::open($box,'row/test/1')===$plain,'roundtrip');secure_check($box!==MNVTP_Crypto::seal($plain,'row/test/1'),'random nonce');secure_reject(fn()=>MNVTP_Crypto::open($box,'row/test/2'));
- $raw=json_decode(base64_decode(substr($box,5)),true);$raw['c']=base64_encode('modified');secure_reject(fn()=>MNVTP_Crypto::open('OMP2.'.base64_encode(json_encode($raw)),'row/test/1'));
+ $raw=json_decode(base64_decode(substr($box,5)),true);$raw['c']=base64_encode('modified');secure_reject(fn()=>MNVTP_Crypto::open('MNV1.'.base64_encode(json_encode($raw)),'row/test/1'));
  $tag=bin2hex(random_bytes(5));
  MNVTP_Portal::insert('buildings',['reference'=>'SEC-'.$tag,'label'=>'Secret building','address'=>'Secret street 11']);$bid=(int)$wpdb->insert_id;
  MNVTP_Portal::insert('units',['reference'=>'SEC-U-'.$tag,'building_id'=>$bid,'label'=>'Secret unit']);$mnvtp_unit=(int)$wpdb->insert_id;
@@ -24,13 +24,13 @@ try{
  MNVTP_Data::update(MNVTP_Portal::table('households'),['label'=>'Changed tenant'],['id'=>$mnvtp_hid]);secure_check(MNVTP_Portal::household($uid)->expected_email==='secure@example.test','partial update preserves encrypted fields');
  MNVTP_Portal::insert('rent_terms',['household_id'=>$mnvtp_hid,'rent_cents'=>75000,'advance_cents'=>18000,'operating_cents'=>10000,'heating_cents'=>8000,'garage_cents'=>4000,'effective_from'=>'2025-01-01','created_at'=>MNVTP_Portal::now(),'updated_at'=>MNVTP_Portal::now(),'actor_id'=>$uid]);$rent=MNVTP_Portal::current_rent($mnvtp_hid);secure_check($rent->rent_cents===75000&&$rent->garage_cents===4000,'rent hydration');$raw=$wpdb->get_row($wpdb->prepare('SELECT * FROM '.MNVTP_Portal::table('rent_terms').' WHERE household_id=%d',$mnvtp_hid));secure_check((int)$raw->rent_cents===0&&!str_contains($raw->protected_data,'75000'),'rent not in cleartext');
  wp_set_current_user($uid);$profile=['address'=>'Private contact','phone'=>'123456','holder'=>'Secret holder','iban'=>'DE89370400440532013000','bic'=>'','current_password'=>'wrong'];secure_reject(fn()=>MNVTP_Account::save_profile($mnvtp_h,$profile));$profile['current_password']='Secure fixture password!2026';MNVTP_Account::save_profile($mnvtp_h,$profile);secure_check(MNVTP_Account::profile($mnvtp_h)['iban']===$profile['iban'],'profile encrypted');$encoded=get_user_meta($uid,'mnvtp_account_profile',true);secure_check(MNVTP_Crypto::sealed($encoded),'new profile format');secure_reject(fn()=>MNVTP_Account::decrypt($encoded,$uid+1));
- $mnvtp_key=bin2hex(random_bytes(24));$pdf="%PDF-1.4\nSynthetic secure document\n";file_put_contents(MNVTP_PRIVATE_DIR.'/'.$mnvtp_key,$pdf);chmod(MNVTP_PRIVATE_DIR.'/'.$mnvtp_key,0400);
+ $mnvtp_key=bin2hex(random_bytes(24));$pdf="%PDF-1.4\nSynthetic secure document\n";MNVTP_Storage::put($mnvtp_key,$pdf);
  MNVTP_Portal::insert('documents',['household_id'=>$mnvtp_hid,'title'=>'Private document','category'=>'sonstiges','storage_key'=>$mnvtp_key,'filename'=>'private.pdf','mime'=>'application/pdf','bytes'=>strlen($pdf),'sha256'=>hash('sha256',$pdf),'created_at'=>MNVTP_Portal::now()]);
  $did=(int)$wpdb->insert_id;secure_check((int)MNVTP_Portal::owned('documents',$did,$mnvtp_hid)->id===$did,'own encrypted document authorized');secure_reject(fn()=>MNVTP_Portal::owned('documents',$did,$mnvtp_hid+1000000));
- secure_check(MNVTP_Storage::migrate_files()===1,'file migrated');secure_check(!str_contains($wpdb->get_var($wpdb->prepare('SELECT payload FROM %i WHERE storage_key=%s',MNVTP_Portal::table('file_blobs'),$mnvtp_key)),'%PDF'),'encrypted database blob');secure_check(file_get_contents(MNVTP_PRIVATE_DIR.'/'.$mnvtp_key)===$pdf,'legacy file remains read-only');$stream=MNVTP_Storage::verified_document($mnvtp_key,hash('sha256',$pdf),strlen($pdf));secure_check(stream_get_contents($stream)===$pdf,'verified decrypted download');fclose($stream);
+ secure_check(MNVTP_Storage::reencrypt()===1,'file migrated');secure_check(!str_contains($wpdb->get_var($wpdb->prepare('SELECT payload FROM %i WHERE storage_key=%s',MNVTP_Portal::table('file_blobs'),$mnvtp_key)),'%PDF'),'encrypted database blob');$stream=MNVTP_Storage::verified_document($mnvtp_key,hash('sha256',$pdf),strlen($pdf));secure_check(stream_get_contents($stream)===$pdf,'verified decrypted download');fclose($stream);
  $ring=json_decode(file_get_contents(MNVTP_KEY_FILE),true);$new=bin2hex(random_bytes(8));$ring['keys'][$new]=base64_encode(random_bytes(32));$ring['active']=$new;file_put_contents(MNVTP_KEY_FILE,json_encode($ring));secure_check(MNVTP_Crypto::open($box,'row/test/1')===$plain,'old key retained after rotation');
  rename(MNVTP_KEY_FILE,MNVTP_KEY_FILE.'.offline');secure_reject(fn()=>MNVTP_Storage::plaintext($mnvtp_key));rename(MNVTP_KEY_FILE.'.offline',MNVTP_KEY_FILE);
  MNVTP_Data::migrate();secure_check(MNVTP_Portal::household($uid)->label==='Changed tenant','migration preserves values');
  $_SERVER['REMOTE_ADDR']='192.0.2.'.random_int(1,254);for($i=0;$i<30;$i++)$auth=wp_authenticate('secure-'.$tag,'Secure fixture password!2026');secure_check($auth instanceof WP_User,'valid login before limit');$auth=wp_authenticate('secure-'.$tag,'Secure fixture password!2026');secure_check(is_wp_error($auth)&&$auth->get_error_code()==='mnvtp_login_limit','valid password cannot bypass login limit');
  echo "$checks encryption and security checks passed; no mail sent.\n";
-}finally{$wpdb->query('ROLLBACK');wp_cache_flush();foreach(glob(MNVTP_PRIVATE_DIR.'/*') as $file)unlink($file);rmdir(MNVTP_PRIVATE_DIR);unlink(MNVTP_KEY_FILE);rmdir($root);}
+}finally{$wpdb->query('ROLLBACK');wp_cache_flush();rmdir($root.'/files');unlink(MNVTP_KEY_FILE);rmdir($root);}

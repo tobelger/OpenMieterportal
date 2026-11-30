@@ -5,32 +5,6 @@ defined('ABSPATH') || exit;
 /** No attachment records or public upload URLs are created. */
 final class MNVTP_Storage
 {
-    public static function root(): string
-    {
-        if (!defined('MNVTP_PRIVATE_DIR') || !is_string(MNVTP_PRIVATE_DIR)) {
-            throw new RuntimeException(esc_html__('Der geschützte Dateispeicher wurde noch nicht eingerichtet.', 'mietnivo-tenant-portal'));
-        }
-        $root = realpath(MNVTP_PRIVATE_DIR);
-        if (!$root || !is_dir($root) || !is_readable($root)) {
-            throw new RuntimeException(esc_html__('Der geschützte Dateispeicher ist nicht verfügbar.', 'mietnivo-tenant-portal'));
-        }
-        $public_roots = [realpath(ABSPATH)];
-        if (!empty($_SERVER['DOCUMENT_ROOT'])) {
-            // Server configuration, canonicalized by realpath and checked against the private path; not an HTML/text field.
-            // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-            $public_roots[] = realpath(wp_unslash($_SERVER['DOCUMENT_ROOT']));
-        }
-        if (defined('MNVTP_PUBLIC_ROOT')) {
-            $public_roots[] = realpath(MNVTP_PUBLIC_ROOT);
-        }
-        foreach (array_filter($public_roots) as $public) {
-            if (MNVTP_Domain::within($root, $public)) {
-                throw new RuntimeException(esc_html__('Der Dateispeicher muss außerhalb des öffentlich erreichbaren Webverzeichnisses liegen.', 'mietnivo-tenant-portal'));
-            }
-        }
-        return $root;
-    }
-
     public static function upload(array $file, bool $pdf): array
     {
         MNVTP_Crypto::ring();
@@ -95,19 +69,7 @@ final class MNVTP_Storage
         if ($stored !== null) {
             return MNVTP_Crypto::open($stored, 'file/' . $mnvtp_key);
         }
-        $path = self::path($mnvtp_key);
-        $size = filesize($path);
-        if ($size === false || $size < 1 || $size > 32 * 1024 * 1024) {
-            throw new RuntimeException(esc_html__('Die Datei hat eine ungültige Größe.', 'mietnivo-tenant-portal'));
-        }
-        $stored = file_get_contents($path);
-        if (MNVTP_Crypto::sealed($stored)) {
-            return MNVTP_Crypto::open($stored, 'file/' . $mnvtp_key);
-        }
-        if (!$migration && get_option('mnvtp_files_encryption_required', false)) {
-            throw new RuntimeException(esc_html__('Eine unverschlüsselte Datei wurde blockiert.', 'mietnivo-tenant-portal'));
-        }
-        return $stored;
+        throw new RuntimeException(esc_html__('Die Datei ist nicht verfügbar.', 'mietnivo-tenant-portal'));
     }
     /** Plaintext snapshots stay in memory and are returned only after access checks. */
     public static function verified_document(string $mnvtp_key, string $sha256, int $bytes)
@@ -164,50 +126,27 @@ final class MNVTP_Storage
             throw new RuntimeException(esc_html__('Ungültiger Dateischlüssel.', 'mietnivo-tenant-portal'));
         }
     }
-    /** Legacy files are read only; do not rewrite or remove operator-managed storage. */
-    public static function migrate_files(): int
+    /** Explicit maintenance: re-encrypt database blobs using the operator's active key. */
+    public static function reencrypt(): int
     {
         global $wpdb;
-        MNVTP_Crypto::ring();
-        if (!defined('MNVTP_PRIVATE_DIR')) {
-            update_option('mnvtp_files_encryption_required', true, false);
-            return 0;
-        }
-        $root = self::root();
+        $cursor = '';
         $count = 0;
-        foreach (new DirectoryIterator($root) as $entry) {
-            $mnvtp_key = $entry->getFilename();
-            if (!preg_match('/^[a-f0-9]{48}$/D', $mnvtp_key) || $entry->isLink() || !$entry->isFile()) {
-                continue;
+        do {
+            $keys = $wpdb->get_col($wpdb->prepare('SELECT storage_key FROM %i WHERE storage_key>%s ORDER BY storage_key LIMIT 100', MNVTP_Portal::table('file_blobs'), $cursor));
+            foreach ($keys as $key) {
+                $plain = self::plaintext($key);
+                $stored = MNVTP_Crypto::seal($plain, 'file/' . $key);
+                if ($wpdb->update(MNVTP_Portal::table('file_blobs'), ['payload' => $stored], ['storage_key' => $key]) === false || !hash_equals($plain, self::plaintext($key))) {
+                    throw new RuntimeException(esc_html__('Die Dateiverschlüsselung konnte nicht geprüft werden.', 'mietnivo-tenant-portal'));
+                }
+                $cursor = $key;
+                $count++;
             }
-            $plain = self::plaintext($mnvtp_key, true);
-            $mnvtp_doc = MNVTP_Data::row($wpdb->prepare('SELECT * FROM %i WHERE storage_key=%s', MNVTP_Portal::table('documents'), $mnvtp_key));
-            if ($mnvtp_doc && (strlen($plain) !== (int)$mnvtp_doc->bytes || !hash_equals($mnvtp_doc->sha256, hash('sha256', $plain)))) {
-                throw new RuntimeException(esc_html__('Eine Bestandsdatei hat die Integritätsprüfung nicht bestanden.', 'mietnivo-tenant-portal'));
+            if ($wpdb->last_error) {
+                throw new RuntimeException(esc_html__('Die Dateiverschlüsselung ist fehlgeschlagen.', 'mietnivo-tenant-portal'));
             }
-            $exists = $wpdb->get_var($wpdb->prepare('SELECT storage_key FROM %i WHERE storage_key=%s', MNVTP_Portal::table('file_blobs'), $mnvtp_key));
-            if (!$exists) {
-                self::put($mnvtp_key, $plain);
-            }
-            if (!hash_equals($plain, self::plaintext($mnvtp_key))) {
-                throw new RuntimeException(esc_html__('Die Dateimigration konnte nicht verifiziert werden.', 'mietnivo-tenant-portal'));
-            }
-            $count++;
-        }
-        update_option('mnvtp_files_encryption_required', true, false);
+        } while (count($keys) === 100);
         return $count;
-    }
-
-    public static function path(string $mnvtp_key): string
-    {
-        if (!preg_match('/^[a-f0-9]{48}$/D', $mnvtp_key)) {
-            throw new RuntimeException(esc_html__('Ungültiger Dateischlüssel.', 'mietnivo-tenant-portal'));
-        }
-        $root = self::root();
-        $path = realpath($root . '/' . $mnvtp_key);
-        if (!$path || is_link($root . '/' . $mnvtp_key) || !MNVTP_Domain::within($path, $root) || !is_file($path)) {
-            throw new RuntimeException(esc_html__('Die Datei ist nicht verfügbar.', 'mietnivo-tenant-portal'));
-        }
-        return $path;
     }
 }

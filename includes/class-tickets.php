@@ -63,7 +63,7 @@ final class MNVTP_Tickets
         }, 10, 2);
         add_filter('wpsc_get_ticket_url', static fn($url, $ticket) => add_query_arg(['wpsc-section' => 'ticket-list','ticket-id' => $ticket->id], MNVTP_Portal::url()) . '#mnvtp-messages', 10, 2);
         add_action('admin_menu', static function () {
-            $hook = add_submenu_page('belger-mieterportal', __('Tickets', 'mietnivo-tenant-portal'), __('Tickets', 'mietnivo-tenant-portal'), 'mnvtp_manage', 'mnvtp-tickets', '__return_null');
+            $hook = add_submenu_page('mietnivo-tenant-portal', __('Tickets', 'mietnivo-tenant-portal'), __('Tickets', 'mietnivo-tenant-portal'), 'mnvtp_manage', 'mnvtp-tickets', '__return_null');
             add_action('load-' . $hook, static function () {
                 wp_safe_redirect(admin_url('admin.php?page=wpsc-tickets'));
                 exit;

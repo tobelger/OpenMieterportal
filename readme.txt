@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: supportcandy
-Stable tag: 0.11.0
+Stable tag: 0.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -27,7 +27,7 @@ Features include:
 * Optional context-bound encryption using AES-256-GCM and a separate server-side key file.
 * Optional manager email two-factor enforcement through the official free Two Factor plugin.
 
-The interface supports WordPress translation functions. Existing technical table names and legacy shortcodes remain compatible. No Divi, Timber, WPForms, subscription or paid SupportCandy add-on is required.
+The interface supports WordPress translation functions. The clean distribution uses only its canonical tables, configuration names and shortcodes. Importing earlier prototypes is a separate operator maintenance task. No Divi, Timber, WPForms, subscription or paid SupportCandy add-on is required.
 
 This plugin does not automatically transfer changes into external accounting software. A bank account entry is not a direct debit mandate. The communication agreement is a configurable starting text that the site operator must review for their actual use.
 
@@ -71,6 +71,10 @@ No. Deactivation preserves records and files to avoid accidental loss. Review re
 
 == Changelog ==
 
+= 0.12.0 =
+* Clean canonical installation without prototype aliases, external document fallbacks or runtime compatibility adapters.
+* Independent MNV1 encryption format; prepared prototype data is imported separately after verification.
+
 = 0.11.0 =
 * Address directory review: unique project branding/prefixes, escaped login labels and WordPress-enqueued token scripts.
 * Remove salt-derived profile encryption and plugin-managed external key writes.
@@ -94,5 +98,5 @@ No. Deactivation preserves records and files to avoid accidental loss. Review re
 
 == Upgrade Notice ==
 
-= 0.11.0 =
-Back up before upgrading. Existing table names and shortcodes remain compatible. Encryption requires separate explicit configuration and migration; see SECURITY.md.
+= 0.12.0 =
+Back up before upgrading. Earlier prototype installations require a separately verified data import. Encryption requires separate explicit configuration and migration; see SECURITY.md.

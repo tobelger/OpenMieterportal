@@ -35,7 +35,7 @@ final class MNVTP_Account
     public static function decrypt(string $encoded, int $uid = 0): array
     {
         if (!MNVTP_Crypto::sealed($encoded)) {
-            throw new RuntimeException(esc_html__('Alte Profildaten müssen vor diesem Upgrade offline migriert werden. Siehe SECURITY.md.', 'mietnivo-tenant-portal'));
+            throw new RuntimeException(esc_html__('Das verschlüsselte Profilformat ist ungültig. Bitte wenden Sie sich an die Verwaltung.', 'mietnivo-tenant-portal'));
         }
         return json_decode(MNVTP_Crypto::open($encoded, 'profile/' . $uid), true, 32, JSON_THROW_ON_ERROR);
     }

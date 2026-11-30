@@ -8,7 +8,7 @@ final class MNVTP_Units_Admin
     public static function boot(): void
     {
         add_action('admin_menu', static function () {
-            add_submenu_page('belger-mieterportal', __('Wohnungen und Zähler', 'mietnivo-tenant-portal'), __('Wohnungen', 'mietnivo-tenant-portal'), 'mnvtp_manage', 'mnvtp-units', [self::class, 'render']);
+            add_submenu_page('mietnivo-tenant-portal', __('Wohnungen und Zähler', 'mietnivo-tenant-portal'), __('Wohnungen', 'mietnivo-tenant-portal'), 'mnvtp_manage', 'mnvtp-units', [self::class, 'render']);
         }, 15);
         add_action('admin_enqueue_scripts', static function ($hook) {
             if (str_ends_with($hook, '_page_mnvtp-units')) {
@@ -67,7 +67,7 @@ final class MNVTP_Units_Admin
     }
     public static function save_meter(int $unit_id, array $data): int
     {
-        return MNVTP_Meters::legacy_save($unit_id, $data);
+        return MNVTP_Meters::save_apartment_device($unit_id, $data);
     }
     public static function assign_meter(int $unit_id, int $meter_id): void
     {
@@ -120,7 +120,7 @@ if ($id) {
         wp_die(esc_html($e->getMessage()), '', ['response' => 404]);
     }
     $mnvtp_meters = MNVTP_Data::rows($wpdb->prepare('SELECT * FROM %i WHERE unit_id=%d ORDER BY label,number', MNVTP_Portal::table('meters'), $id));
-    ?><p><a href="<?php echo  esc_url(self::url()) ?>"><?php echo esc_html__('← Alle Wohnungen', 'mietnivo-tenant-portal'); ?></a> · <a href="<?php echo  esc_url(add_query_arg(['page' => 'belger-mieterportal','mnvtp_unit' => $id], admin_url('admin.php'))) ?>"><?php echo esc_html__('Mietverhältnisse dieser Wohnung anzeigen', 'mietnivo-tenant-portal'); ?></a></p>
+    ?><p><a href="<?php echo  esc_url(self::url()) ?>"><?php echo esc_html__('← Alle Wohnungen', 'mietnivo-tenant-portal'); ?></a> · <a href="<?php echo  esc_url(add_query_arg(['page' => 'mietnivo-tenant-portal','mnvtp_unit' => $id], admin_url('admin.php'))) ?>"><?php echo esc_html__('Mietverhältnisse dieser Wohnung anzeigen', 'mietnivo-tenant-portal'); ?></a></p>
             <section class="mnvtp-card"><h2><?php echo esc_html__('Wohnung bearbeiten', 'mietnivo-tenant-portal'); ?></h2><p><strong><?php echo  esc_html($u->building_label) ?></strong><br><?php echo  esc_html($u->address) ?></p>
             <form method="post" action="<?php echo  esc_url(admin_url('admin-post.php')) ?>"><?php MNVTP_Portal::form('unit_update'); ?><input type="hidden" name="unit_id" value="<?php echo (int) $id ?>"><label><?php echo esc_html__('Wohnungsnummer', 'mietnivo-tenant-portal'); ?><input name="unit_reference" maxlength="100" required value="<?php echo  esc_attr($u->reference) ?>"></label><label><?php echo esc_html__('Wohnungsbezeichnung', 'mietnivo-tenant-portal'); ?><input name="unit_name" maxlength="190" required value="<?php echo  esc_attr($u->label) ?>"></label><button type="submit"><?php echo esc_html__('Wohnung speichern', 'mietnivo-tenant-portal'); ?></button></form></section>
             <?php require __DIR__ . '/view-meter-points-admin.php'; ?>

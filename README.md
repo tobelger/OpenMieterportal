@@ -36,12 +36,12 @@ Lizenz: **GPL-2.0-or-later**. Es sind keine kostenpflichtigen Erweiterungen erfo
 
 ## Installation und Einrichtung
 
-Das Installationspaket wird mit `python3 tools/build-package.py /path/to/Mietnivo-Tenant-Portal.zip` gebaut. Es enthält den neutralen Ordner `mietnivo-tenant-portal`, aber keine Tests, CI-Dateien oder Werkzeuge. Der technische PHP-Einstieg bleibt aus Kompatibilitätsgründen erhalten. Bestehende Installationen im alten Ordner dürfen den Ordner bei einem manuellen Update beibehalten; nicht beide Kopien gleichzeitig aktivieren. Für WordPress.org-Updates ist der kanonische Ordner zu verwenden.
+Das Installationspaket wird mit `python3 tools/build-package.py /path/to/Mietnivo-Tenant-Portal.zip` gebaut. Es enthält den neutralen Ordner `mietnivo-tenant-portal`, aber keine Tests, CI-Dateien oder Werkzeuge. Diese saubere Fassung verwendet den Einstieg mietnivo-tenant-portal.php und keine Alt-Aliasse. Daten früherer Prototypen müssen gesondert gesichert und geprüft importiert werden.
 
 Die Oberfläche verwendet deutsche Ausgangstexte mit WordPress-Übersetzungsfunktionen; der POT-Katalog liegt unter `languages/`. Der WordPress-Datenschutzassistent erhält eine technische Formulierungshilfe, ohne eine veröffentlichte Erklärung zu verändern.
 
 1. SupportCandy aus dem WordPress-Pluginverzeichnis installieren und aktivieren.
-2. Plugin-ZIP über **Plugins > Plugin hinzufügen > Plugin hochladen** installieren. Bei einem Update den bestehenden technischen Pluginordner beibehalten.
+2. Plugin-ZIP über **Plugins > Plugin hinzufügen > Plugin hochladen** installieren. Nur den kanonischen Pluginordner verwenden.
 3. Einen unabhängigen Datenschlüssel als Betreiber außerhalb WordPress erzeugen und außerhalb sämtlicher öffentlicher Webverzeichnisse bereitstellen. Dateimodus `0600`, Verzeichnis `0700`; siehe SECURITY.md. Neue Dokumente benötigen keinen Dateispeicher.
 4. In `wp-config.php`, vor `wp-settings.php`, konfigurieren:
 
@@ -49,7 +49,7 @@ Die Oberfläche verwendet deutsche Ausgangstexte mit WordPress-Übersetzungsfunk
 define('MNVTP_KEY_FILE', '/absolute/private/operator-managed/keys.json');
 ```
 
-Neue Dokumente liegen verschlüsselt in der Datenbank. Es wird kein Dokumentenordner benötigt. Schlüssel außerhalb der öffentlichen Verzeichnisse vom Betreiber erzeugen und nur lesbar bereitstellen. Für die Übernahme alter Kontoprofile, Bestandsdateien und Offline-Schlüsselrotation gilt SECURITY.md.
+Neue Dokumente liegen verschlüsselt in der Datenbank. Es wird kein Dokumentenordner benötigt. Schlüssel außerhalb der öffentlichen Verzeichnisse vom Betreiber erzeugen und nur lesbar bereitstellen. Für Schlüsselverwaltung und Wiederherstellung gilt SECURITY.md.
 
 5. Auf einer Testkopie aktivieren. Eine neue Portalseite mit `[mietnivo_tenant_portal]` wird zunächst privat angelegt.
 6. Eine eigene Aktivierungsseite mit demselben Shortcode anlegen und ihre ID in `mnvtp_activation_page_id` hinterlegen, beispielsweise über WP-CLI:

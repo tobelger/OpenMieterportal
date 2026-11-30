@@ -299,7 +299,7 @@ final class MNVTP_Portal
     }
     public static function private_headers(): void
     {
-        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
+        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
             self::headers();
         }
     }
@@ -322,18 +322,18 @@ final class MNVTP_Portal
     public static function token_assets(): void
     {
         $content = (string)get_post_field('post_content', get_queried_object_id());
-        if (is_singular() && (has_shortcode($content, 'mietnivo_tenant_portal') || has_shortcode($content, 'mietnivo_tenant_portal') || has_shortcode($content, 'mnvtp_admin_login'))) {
+        if (is_singular() && (has_shortcode($content, 'mietnivo_tenant_portal') || has_shortcode($content, 'mnvtp_admin_login'))) {
             wp_enqueue_script('mnvtp-token-bootstrap', plugins_url('assets/token-bootstrap.js', MNVTP_FILE), [], MNVTP_VERSION, false);
         }
     }
     public static function assets(): void
     {
-        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal') || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
+        if (is_singular() && ((has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mietnivo_tenant_portal')) || has_shortcode((string) get_post_field('post_content', get_queried_object_id()), 'mnvtp_admin_login'))) {
             wp_enqueue_style('mnvtp-portal', plugins_url('assets/portal.css', MNVTP_FILE), [], MNVTP_VERSION);
             wp_enqueue_script('mnvtp-portal', plugins_url('assets/portal.js', MNVTP_FILE), [], MNVTP_VERSION, true);
             wp_localize_script('mnvtp-portal', 'MietnivoPortalI18n', [
                 /* translators: 1: number of visible documents, 2: total documents. */
-                'documentCount' => __('%1$mnvtp_d von %2$mnvtp_d Dokumenten', 'mietnivo-tenant-portal'),
+                'documentCount' => __('%1$d von %2$d Dokumenten', 'mietnivo-tenant-portal'),
                 'locale' => str_replace('_', '-', determine_locale()),
             ]);
         }

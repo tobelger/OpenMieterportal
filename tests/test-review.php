@@ -53,6 +53,10 @@ try {
     $bootstrap=strpos($head,'token-bootstrap.js');$later=strpos($head,'<!--later-theme-probe-->');
     review_check($bootstrap!==false && $later!==false && $bootstrap<$later,'Enqueued security bootstrap precedes later theme head callbacks');
     review_check(substr_count($head,'token-bootstrap.js')===1,'WordPress prints security bootstrap only once');
+    $localized=wp_scripts()->get_data('mnvtp-portal','data');
+    if(!preg_match('/var MietnivoPortalI18n = (\{[^\n]*?\});/',$localized,$match))throw new RuntimeException('Missing JS localization');
+    $messages=json_decode($match[1],true,16,JSON_THROW_ON_ERROR);
+    review_check(sprintf($messages['documentCount'],1,2)==='1 von 2 Dokumenten','Server localization preserves the JS document-count placeholder contract');
     MNVTP_Storage::discard_unlinked($mnvtp_key);
     review_check(!$wpdb->get_var($wpdb->prepare('SELECT storage_key FROM %i WHERE storage_key=%s',MNVTP_Portal::table('file_blobs'),$mnvtp_key)),'Failed unlinked upload can be discarded');
     wp_set_current_user(get_users(['role'=>'administrator','number'=>1])[0]->ID);

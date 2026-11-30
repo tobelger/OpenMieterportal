@@ -5,7 +5,7 @@ Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 8.1
 Requires Plugins: supportcandy
-Stable tag: 0.12.0
+Stable tag: 0.12.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -70,6 +70,9 @@ No. SECURITY.md lists the exact boundaries. Never assume that WordPress or Suppo
 No. Deactivation preserves records and files to avoid accidental loss. Review retention and take a backup before administrator-led removal.
 
 == Changelog ==
+
+= 0.12.1 =
+* Correct the localized document counter and test the PHP-to-JavaScript formatting contract.
 
 = 0.12.0 =
 * Clean canonical installation without prototype aliases, external document fallbacks or runtime compatibility adapters.

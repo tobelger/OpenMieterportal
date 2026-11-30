@@ -1,3 +1,7 @@
+# 0.12.1 – Document counter
+
+Restore numbered numeric placeholders in the localized document counter; add server/browser format-contract regression coverage and remove duplicate canonical-shortcode checks.
+
 # 0.12.0 – Clean installation
 
 Canonical plugin entry point, shortcodes and mnvtp_ tables only. Removed prototype aliases, runtime configuration migration and legacy filesystem document reads. Prepared data is transferred by separate operator tooling after a complete authenticated backup; no old-version import code is shipped. MNV1 encryption contexts are independent of the prototype.

@@ -8,5 +8,5 @@ for directory in ['includes','assets','languages']:
  files += [str(x.relative_to(root)) for x in (root/directory).rglob('*') if x.is_file()]
 a.output.parent.mkdir(parents=True,exist_ok=True)
 with zipfile.ZipFile(a.output,'w',zipfile.ZIP_DEFLATED) as z:
- for name in sorted(files):z.write(root/name,'openmieterportal/'+name)
+ for name in sorted(files):z.write(root/name,'mietnivo-tenant-portal/'+name)
 print(a.output)

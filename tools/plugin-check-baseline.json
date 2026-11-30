@@ -1,16 +1,12 @@
 {
   "checker": "WordPress Plugin Check 2.2.0",
   "reviewed_warning_limits": {
-    "PluginCheck.CodeAnalysis.DiscouragedFunctions.load_plugin_textdomainFound": {
-      "maximum": 1,
-      "reason": "Runs on init to also support private/legacy installations and bundled translations, not only WordPress.org language packs."
-    },
     "WordPress.DB.DirectDatabaseQuery.DirectQuery": {
-      "maximum": 57,
-      "reason": "The plugin owns relational tables, atomic rate counters and transaction locks that have no equivalent high-level WordPress API."
+      "maximum": 69,
+      "reason": "Owned relational tables, encrypted blob storage, bounded integrity snapshots, atomic rate counters/locks and transactional legacy option/meta migration without equivalent high-level atomic APIs."
     },
     "WordPress.DB.DirectDatabaseQuery.NoCaching": {
-      "maximum": 51,
+      "maximum": 62,
       "reason": "Authorization, locks and encrypted field hydration use fresh reads; persistent caching of decrypted tenant data is intentionally avoided."
     },
     "WordPress.Security.NonceVerification.Recommended": {

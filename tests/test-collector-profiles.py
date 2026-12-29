@@ -58,6 +58,9 @@ with tempfile.TemporaryDirectory() as work:
     fill([dict(radio,consumption_1_months_ago_m3='<script>')]);reject(lambda:value('2026-11-30'))
     fill([dict(radio,consumption_1_months_ago_m3=1),dict(radio,consumption_1_months_ago_m3=2)]);reject(lambda:value('2026-11-30'))
     fill([radio]);c.execute('DELETE FROM water_faw_baseline');c.commit();reject(lambda:value('2026-11-30'))
+    check(m.faw_registers(c,'pending-water') == ([],0))
+    c.execute('INSERT INTO water_history_ir VALUES(?,?,?,?,?,?)', ('pending-water','monat','2026-11-30',0,'2026-12-28T18:00:00Z','a'*64));c.commit()
+    reject(lambda:m.faw_registers(c,'pending-water'))
     # Explicit generic target-register profiles, missing-device isolation and strict default.
     water={'id':'w','media':'water','status':'OK','target_date':'2026-11-30','target_m3':12.345,'target_kwh':9999}
     electric={'id':'e','media':'electricity','status':'OK','target_date':'2026-11-30','target_kwh':456.125,'target_m3':9999}

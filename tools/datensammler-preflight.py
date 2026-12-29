@@ -117,6 +117,8 @@ def faw_registers(conn, raw_id, cutoff=None):
         if conn.execute('SELECT type FROM sqlite_master WHERE name=?', (table,)).fetchall() != [('table',)]:
             raise ValueError('FAW base tables required')
     baseline = conn.execute('SELECT reference_date,offset_litres,corrected_from FROM water_faw_baseline WHERE meter_id=?', (raw_id,)).fetchall()
+    if not baseline and not conn.execute('SELECT 1 FROM readings WHERE meter_id=? LIMIT 1', (raw_id,)).fetchone() and not conn.execute('SELECT 1 FROM water_history_ir WHERE meter_id=? LIMIT 1', (raw_id,)).fetchone():
+        return [], 0  # Confirmed mapping waiting for its first source data, never guessed zero.
     if len(baseline) != 1:
         raise ValueError('Explicit FAW baseline required')
     reference, offset, corrected_from = baseline[0]

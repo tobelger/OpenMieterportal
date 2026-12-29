@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Send monthly heat-meter cutoff registers from completed backups to Mietnivo.
+"""Send explicitly mapped monthly cutoff registers from completed backups to Mietnivo.
 
 Operator tool, never installed into WordPress. Config and credential files must be
 private. HTTPS certificate verification is mandatory; redirects are forbidden.
@@ -98,11 +98,15 @@ def cutoff_dates(database, earliest, months, device_ids):
         conn.execute('PRAGMA trusted_schema=OFF')
         deadline = time.monotonic() + 60
         conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
-        ids = list(device_ids)
-        if not 1 <= len(ids) <= 1000:
-            raise ValueError('Invalid device scope')
-        placeholders = ','.join('?' for _ in ids)
-        rows = conn.execute("SELECT CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') END, COUNT(*) FROM readings WHERE meter_id IN (" + placeholders + ") AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.status')='OK' AND json_extract(payload_json,'$.media')='heat' ELSE 0 END GROUP BY 1", ids)
+        mappings = collector.device_mapping(device_ids)
+        rows = []
+        for raw_id, mapping in mappings.items():
+            if mapping['profile'] == 'faw-history':
+                registers, _ = collector.faw_registers(conn, raw_id)
+                rows.extend((day, 1) for day in {row[0] for row in registers})
+                continue
+            medium = collector.PROFILES[mapping['profile']][0]
+            rows.extend(conn.execute("SELECT CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') END, COUNT(*) FROM readings WHERE meter_id=? AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.status')='OK' AND json_extract(payload_json,'$.media')=? ELSE 0 END GROUP BY 1", (raw_id, medium)).fetchall())
         available = set()
         invalid = 0
         for text, count in rows:
@@ -139,6 +143,7 @@ def run(config):
     if not isinstance(config, dict) or set(config) != required:
         raise ValueError('Invalid job configuration')
     endpoint_url(config['endpoint'])
+    mappings = collector.device_mapping(config['devices'])
     credentials = private_json(config['credential_file'])
     state = Path(config['state_dir'])
     if state.is_symlink() or not state.is_dir() or stat.S_IMODE(state.stat().st_mode) & 0o077:
@@ -157,13 +162,19 @@ def run(config):
         if age > 10 * 86400:
             raise ValueError('Weekly snapshot stale or still being published')
         snapshot_hash = __import__('hashlib').sha256(archive.read_bytes()).hexdigest()
+        # A new mapping/profile must be processed even if the backup is unchanged.
+        configuration_hash = __import__('hashlib').sha256(json.dumps({
+            'adapter': collector.ADAPTER_VERSION, 'source': config['source'],
+            'devices': mappings, 'endpoint': config['endpoint'],
+            'earliest_cutoff': config['earliest_cutoff'], 'cutoff_months': config['cutoff_months'],
+        }, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
         receipt = state / 'last-run.json'
         if receipt.is_file() and not receipt.is_symlink():
             previous = private_json(receipt)
-            if previous.get('snapshot_hash') == snapshot_hash and not previous.get('failed_cutoffs'):
+            if previous.get('snapshot_hash') == snapshot_hash and previous.get('configuration_hash') == configuration_hash and not previous.get('failed_cutoffs'):
                 print('Mietnivo: no new completed weekly snapshot; nothing sent.')
                 return 0
-        summary = {'finished_at': None, 'dry_run': False, 'inserted': 0, 'updated': 0, 'unchanged': 0, 'replayed_batches': 0, 'failed_cutoffs': [], 'unavailable_cutoffs': [], 'excluded_non_ok_records': 0, 'snapshot_hash': snapshot_hash, 'snapshot_day': archive.stem, 'invalid_source_date_records': 0}
+        summary = {'finished_at': None, 'dry_run': False, 'inserted': 0, 'updated': 0, 'unchanged': 0, 'replayed_batches': 0, 'failed_cutoffs': [], 'unavailable_cutoffs': [], 'unavailable_device_cutoffs': [], 'excluded_non_ok_records': 0, 'snapshot_hash': snapshot_hash, 'configuration_hash': configuration_hash, 'snapshot_day': archive.stem, 'invalid_source_date_records': 0}
         with tempfile.TemporaryDirectory(prefix='mnvtp-', dir=state) as work:
             database = Path(work) / 'readings.sqlite3'
             if snapshot.restore_database(repository, archive, database) != snapshot_hash:
@@ -176,7 +187,9 @@ def run(config):
             verify = True
             for cutoff in dates:
                 try:
-                    batches, skipped = collector.plan(database, {k: config[k] for k in ('source', 'devices')}, cutoff, verify=verify)
+                    missing_devices = []
+                    batches, skipped = collector.plan(database, {k: config[k] for k in ('source', 'devices')}, cutoff, verify=verify, missing_devices=missing_devices)
+                    summary['unavailable_device_cutoffs'].extend({'cutoff': cutoff, 'device_id': key} for key in missing_devices)
                     verify = False
                     summary['excluded_non_ok_records'] += skipped
                     for batch in batches:

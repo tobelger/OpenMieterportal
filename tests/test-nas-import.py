@@ -50,6 +50,10 @@ with tempfile.TemporaryDirectory() as work:
  try:
   check(nas.run(config)==0);check(len(calls)==2 and calls[0][1] is True and calls[1][1] is False)
   check(nas.run(config)==0 and len(calls)==2)
+  config['devices']['missing']={'device_id':'water-missing','profile':'water-target'}
+  check(nas.run(config)==0 and len(calls)==4)
+  check(json.loads((state/'last-run.json').read_text())['unavailable_device_cutoffs']==[{'cutoff':'2025-12-31','device_id':'water-missing'}])
+  check(nas.run(config)==0 and len(calls)==4)
   check(not any(p.name.startswith('mnvtp-') for p in state.iterdir()))
   receipt=json.loads((state/'last-run.json').read_text());check(receipt['inserted']==1 and receipt['snapshot_day']=='2026-12-29');check(receipt['invalid_source_date_records']==1);check((state/'last-run.json').stat().st_mode&0o077==0)
  finally:nas.time.sleep=old_sleep

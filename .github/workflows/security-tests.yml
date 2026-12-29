@@ -35,6 +35,7 @@ jobs:
       - name: Collector adapter checks
         run: |
           python3 tests/test-datensammler-preflight.py
+          python3 tests/test-collector-profiles.py
           python3 tests/test-nas-import.py
       - name: Browser DOM checks
         run: |

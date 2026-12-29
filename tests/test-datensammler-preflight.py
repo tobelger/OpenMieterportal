@@ -21,6 +21,13 @@ def rejected(fn):
  except (ValueError,sqlite3.Error):check(True);return
  raise AssertionError('Invalid source accepted')
 
+saved_tzset=mod.time.tzset
+try:
+ delattr(mod.time,'tzset')
+ check(isinstance(mod.berlin_today(),__import__('datetime').date))
+finally:
+ mod.time.tzset=saved_tzset
+
 with tempfile.TemporaryDirectory() as folder:
  db=Path(folder)/'fixture.sqlite3'
  def fill(items):

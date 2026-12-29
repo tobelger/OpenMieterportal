@@ -14,6 +14,7 @@ import sqlite3
 import time
 import hashlib
 import os
+import subprocess
 
 IDENTIFIER = re.compile(r'[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}\Z')
 VALUE = re.compile(r'(?:0|[1-9][0-9]{0,9})(?:\.[0-9]{1,3})?\Z')
@@ -48,6 +49,9 @@ def berlin_today():
     # Python 3.8 on stock Synology DSM: use the system IANA timezone database.
     if not Path('/usr/share/zoneinfo/Europe/Berlin').is_file():
         raise ValueError('Europe/Berlin timezone data required')
+    if not hasattr(time, 'tzset'):
+        result = subprocess.run(['/bin/date', '+%Y-%m-%d'], env=dict(os.environ, TZ='Europe/Berlin'), capture_output=True, text=True, check=True, timeout=5)
+        return dt.date.fromisoformat(result.stdout.strip())
     old = os.environ.get('TZ')
     try:
         os.environ['TZ'] = 'Europe/Berlin'
@@ -93,7 +97,7 @@ def plan(database, config, cutoff, verify=True):
             values = set()
             newest = None
             # Fixed schema/query; IDs and dates are bound values, never SQL text.
-            cursor = conn.execute("SELECT payload_json,received_at_utc FROM readings WHERE meter_id=? AND json_extract(payload_json,'$.target_date')=?", (raw_id, cutoff))
+            cursor = conn.execute("SELECT payload_json,received_at_utc FROM readings WHERE meter_id=? AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') ELSE NULL END=?", (raw_id, cutoff))
             for payload, received in cursor:
                 if not isinstance(payload, str) or len(payload.encode('utf-8')) > 65536:
                     raise ValueError('Oversized collector record')
@@ -142,7 +146,6 @@ def main():
         for index, batch in enumerate(batches, 1):
             path = args.output / ('preflight-%03d.json' % index)
             # Create with private permissions before writing any meter data.
-            import os
             fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
             with os.fdopen(fd, 'w') as stream:
                 json.dump(batch, stream, ensure_ascii=True, separators=(',', ':'))

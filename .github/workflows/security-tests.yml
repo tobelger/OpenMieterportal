@@ -76,10 +76,11 @@ jobs:
       - name: WordPress.org package check
         run: |
           set -eu
-          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal
+          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp --skip-plugins --skip-themes
+          test -f /tmp/omp-wp/wp-content/plugins/plugin-check/cli.php
           python3 tools/build-package.py /tmp/openmieterportal.zip
           mkdir -p /tmp/omp-package
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/openmieterportal.zip').extractall('/tmp/omp-package')"
           cp -R /tmp/omp-package/mietnivo-tenant-portal /tmp/omp-wp/wp-content/plugins/pcp-package
-          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
+          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal,supportcandy --skip-themes --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
           python3 tools/check-plugin-check.py /tmp/pcp-results.raw --baseline=tools/plugin-check-baseline.json

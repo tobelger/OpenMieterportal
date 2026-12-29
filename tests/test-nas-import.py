@@ -23,6 +23,8 @@ with tempfile.TemporaryDirectory() as work:
   c.execute('CREATE TABLE readings(meter_id TEXT,payload_json TEXT,received_at_utc TEXT)')
   item={'id':'a','media':'heat','status':'OK','target_date':'2025-12-31','target_kwh':123.456}
   c.execute('INSERT INTO readings VALUES(?,?,?)',('a',json.dumps(item),'2026-01-02T10:00:00Z'))
+  c.execute('INSERT INTO readings VALUES(?,?,?)',('a',json.dumps(dict(item,target_date=None)),'2026-01-02T10:00:00Z'))
+  c.execute('INSERT INTO readings VALUES(?,?,?)',('a',json.dumps(dict(item,target_date='invalid',status='UNKNOWN_80')),'2026-01-02T10:00:00Z'))
  data=db.read_bytes();entries=[]
  for start in range(0,len(data),32768):
   block=data[start:start+32768];digest=hashlib.sha256(block).hexdigest();directory=repo/'chunks'/digest[:2];directory.mkdir(exist_ok=True);(directory/(digest[2:]+'.z')).write_bytes(zlib.compress(block));entries.append([digest,len(block)])
@@ -49,6 +51,6 @@ with tempfile.TemporaryDirectory() as work:
   check(nas.run(config)==0);check(len(calls)==2 and calls[0][1] is True and calls[1][1] is False)
   check(nas.run(config)==0 and len(calls)==2)
   check(not any(p.name.startswith('mnvtp-') for p in state.iterdir()))
-  receipt=json.loads((state/'last-run.json').read_text());check(receipt['inserted']==1 and receipt['snapshot_day']=='2026-12-29');check((state/'last-run.json').stat().st_mode&0o077==0)
+  receipt=json.loads((state/'last-run.json').read_text());check(receipt['inserted']==1 and receipt['snapshot_day']=='2026-12-29');check(receipt['invalid_source_date_records']==1);check((state/'last-run.json').stat().st_mode&0o077==0)
  finally:nas.time.sleep=old_sleep
 print('%d NAS snapshot/job checks passed' % checks)

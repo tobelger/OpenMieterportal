@@ -87,7 +87,7 @@ def api_request(url, credentials, payload):
     raise ValueError('API unavailable')
 
 
-def cutoff_dates(database, earliest, months):
+def cutoff_dates(database, earliest, months, device_ids):
     start = dt.date.fromisoformat(earliest)
     today = collector.berlin_today()
     if start > today or not isinstance(months, list) or not months or any(type(m) is not int or not 1 <= m <= 12 for m in months):
@@ -98,12 +98,22 @@ def cutoff_dates(database, earliest, months):
         conn.execute('PRAGMA trusted_schema=OFF')
         deadline = time.monotonic() + 60
         conn.set_progress_handler(lambda: int(time.monotonic() > deadline), 10000)
-        rows = conn.execute("SELECT DISTINCT json_extract(payload_json,'$.target_date') FROM readings")
+        ids = list(device_ids)
+        if not 1 <= len(ids) <= 1000:
+            raise ValueError('Invalid device scope')
+        placeholders = ','.join('?' for _ in ids)
+        rows = conn.execute("SELECT CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') END, COUNT(*) FROM readings WHERE meter_id IN (" + placeholders + ") AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.status')='OK' AND json_extract(payload_json,'$.media')='heat' ELSE 0 END GROUP BY 1", ids)
         available = set()
-        for (text,) in rows:
+        invalid = 0
+        for text, count in rows:
             if not isinstance(text, str) or not __import__('re').fullmatch(r'\d{4}-\d{2}-\d{2}', text):
-                raise ValueError('Invalid stored cutoff')
-            day = dt.date.fromisoformat(text)
+                invalid += count
+                continue
+            try:
+                day = dt.date.fromisoformat(text)
+            except ValueError:
+                invalid += count
+                continue
             if day.day == calendar.monthrange(day.year, day.month)[1] and day.month in months and start <= day < today:
                 available.add(day.isoformat())
     # Keep recurring work bounded without making the job expire after three years.
@@ -121,7 +131,7 @@ def cutoff_dates(database, earliest, months):
         if month == 13:
             year += 1
             month = 1
-    return sorted(available), sorted(expected - available)
+    return sorted(available), sorted(expected - available), invalid
 
 
 def run(config):
@@ -153,12 +163,13 @@ def run(config):
             if previous.get('snapshot_hash') == snapshot_hash and not previous.get('failed_cutoffs'):
                 print('Mietnivo: no new completed weekly snapshot; nothing sent.')
                 return 0
-        summary = {'finished_at': None, 'dry_run': False, 'inserted': 0, 'updated': 0, 'unchanged': 0, 'replayed_batches': 0, 'failed_cutoffs': [], 'unavailable_cutoffs': [], 'excluded_non_ok_records': 0, 'snapshot_hash': snapshot_hash, 'snapshot_day': archive.stem}
+        summary = {'finished_at': None, 'dry_run': False, 'inserted': 0, 'updated': 0, 'unchanged': 0, 'replayed_batches': 0, 'failed_cutoffs': [], 'unavailable_cutoffs': [], 'excluded_non_ok_records': 0, 'snapshot_hash': snapshot_hash, 'snapshot_day': archive.stem, 'invalid_source_date_records': 0}
         with tempfile.TemporaryDirectory(prefix='mnvtp-', dir=state) as work:
             database = Path(work) / 'readings.sqlite3'
             if snapshot.restore_database(repository, archive, database) != snapshot_hash:
                 raise ValueError('Snapshot changed before restoration')
-            dates, missing = cutoff_dates(database, config['earliest_cutoff'], config['cutoff_months'])
+            dates, missing, invalid = cutoff_dates(database, config['earliest_cutoff'], config['cutoff_months'], config['devices'])
+            summary['invalid_source_date_records'] = invalid
             summary['unavailable_cutoffs'] = missing
             if not dates:
                 raise ValueError('No available cutoff')

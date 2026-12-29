@@ -105,7 +105,7 @@ final class MNVTP_Meters
             throw new InvalidArgumentException(esc_html__('Bitte alle Pflichtfelder in der erlaubten Länge ausfüllen.', 'mietnivo-tenant-portal'));
         } return $v;
     }
-    private static function transaction(int $point_id, callable $work)
+    public static function transaction(int $point_id, callable $work)
     {
         global $wpdb;
         $wpdb->query('START TRANSACTION');

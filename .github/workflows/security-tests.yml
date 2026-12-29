@@ -19,13 +19,23 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
           --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, Node.js 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, Node.js 24
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Syntax and isolated checks
         run: |
           set -eu
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
           php tests/test-domain.php
           php tests/test-reading-display.php
+      - name: Collector adapter checks
+        run: |
+          python3 tests/test-datensammler-preflight.py
+          python3 tests/test-nas-import.py
       - name: Browser DOM checks
         run: |
           npm install --prefix /tmp/mnvtp-js --no-audit --no-fund jsdom@26.1.0
@@ -51,6 +61,10 @@ jobs:
           php tests/test-account.php
           php tests/test-encryption.php
           php tests/test-submission.php
+          php tests/test-import-api.php
+          php tests/test-import-admin.php
+          php tests/test-import-write.php
+          MNVTP_TEST_API_ENCRYPTION=1 php tests/test-import-api.php
           php tests/test-review.php
           php tests/test-consent-display.php
           php tests/test-meter-points.php
@@ -62,10 +76,11 @@ jobs:
       - name: WordPress.org package check
         run: |
           set -eu
-          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp
+          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp --skip-plugins --skip-themes
+          test -f /tmp/omp-wp/wp-content/plugins/plugin-check/cli.php
           python3 tools/build-package.py /tmp/openmieterportal.zip
           mkdir -p /tmp/omp-package
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/openmieterportal.zip').extractall('/tmp/omp-package')"
           cp -R /tmp/omp-package/mietnivo-tenant-portal /tmp/omp-wp/wp-content/plugins/pcp-package
-          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
+          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal,supportcandy --skip-themes --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
           python3 tools/check-plugin-check.py /tmp/pcp-results.raw --baseline=tools/plugin-check-baseline.json

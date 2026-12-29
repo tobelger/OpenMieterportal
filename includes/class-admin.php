@@ -162,19 +162,25 @@ final class MNVTP_Admin
         }
         $date = MNVTP_Domain::date((string)($data['read_at'] ?? ''));
         $mnvtp_meter = MNVTP_Portal::meter_for_reading(absint($data['meter_id'] ?? 0), $mnvtp_h, $date, true);
-        $mnvtp_value = MNVTP_Domain::reading((string)($data['value'] ?? ''));
-        $source = sanitize_key($data['source'] ?? '');
-        if (!in_array($source, ['verwaltung', 'ista', 'messdienst'], true)) {
-            throw new InvalidArgumentException(esc_html__('Bitte eine gültige Quelle auswählen.', 'mietnivo-tenant-portal'));
-        }
-        $exists = $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE meter_id=%d AND read_at=%s', MNVTP_Portal::table('readings'), $mnvtp_meter->id, $date));
-        if ($exists) {
-            throw new InvalidArgumentException(esc_html__('Für diesen Zähler und Ablesetag ist bereits ein Stand vorhanden. Bitte den vorhandenen Eintrag prüfen.', 'mietnivo-tenant-portal'));
-        }
-        MNVTP_Portal::insert('readings', ['household_id' => (int)$mnvtp_h->id, 'meter_id' => (int)$mnvtp_meter->id, 'value' => $mnvtp_value, 'read_at' => $date, 'source' => $source, 'status' => 'bestaetigt', 'photo_key' => '', 'created_at' => MNVTP_Portal::now()]);
-        $id = (int)$wpdb->insert_id;
-        MNVTP_Portal::event('admin_reading_created', (int)$mnvtp_h->id, $id);
-        return $id;
+        return MNVTP_Meters::transaction((int)$mnvtp_meter->point_id, static function () use ($mnvtp_h, $data, $date) {
+            $mnvtp_meter = MNVTP_Portal::meter_for_reading(absint($data['meter_id'] ?? 0), $mnvtp_h, $date, true);
+            global $wpdb;
+            $mnvtp_value = MNVTP_Domain::reading((string)($data['value'] ?? ''));
+            $source = sanitize_key($data['source'] ?? '');
+            if (!in_array($source, ['verwaltung', 'ista', 'messdienst'], true)) {
+                throw new InvalidArgumentException(esc_html__('Bitte eine gültige Quelle auswählen.', 'mietnivo-tenant-portal'));
+            }
+            $exists = $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE meter_id=%d AND read_at=%s', MNVTP_Portal::table('readings'), $mnvtp_meter->id, $date));
+            if ($exists) {
+                throw new InvalidArgumentException(esc_html__('Für diesen Zähler und Ablesetag ist bereits ein Stand vorhanden. Bitte den vorhandenen Eintrag prüfen.', 'mietnivo-tenant-portal'));
+            }
+            if (MNVTP_Portal::insert('readings', ['household_id' => (int)$mnvtp_h->id, 'meter_id' => (int)$mnvtp_meter->id, 'value' => $mnvtp_value, 'read_at' => $date, 'source' => $source, 'status' => 'bestaetigt', 'photo_key' => '', 'created_at' => MNVTP_Portal::now()]) === false) {
+                throw new RuntimeException(esc_html__('Die Ablesung konnte nicht gespeichert werden.', 'mietnivo-tenant-portal'));
+            }
+            $id = (int)$wpdb->insert_id;
+            MNVTP_Portal::event('admin_reading_created', (int)$mnvtp_h->id, $id);
+            return $id;
+        });
     }
     private static function invite(object $mnvtp_h): void
     {

@@ -2,45 +2,46 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Mietnivo Tenant Portal 0.12.1\n"
-"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: LANGUAGE <LL@li.org>\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-30T12:16:10+00:00\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.12.0\n"
+"POT-Creation-Date: 2026-12-29T10:46:55+00:00\n"
+"Project-Id-Version: Mietnivo Tenant Portal 0.13.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/plugin\n"
 "X-Domain: mietnivo-tenant-portal\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
 #. Plugin Name of the plugin
-#: mietnivo-tenant-portal.php
+#: mietnivo-tenant-portal.php:4
 msgid "Mietnivo Tenant Portal"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: mietnivo-tenant-portal.php
+#: mietnivo-tenant-portal.php:5
 msgid "https://github.com/tobelger/OpenMieterportal"
 msgstr ""
 
 #. Description of the plugin
-#: mietnivo-tenant-portal.php
+#: mietnivo-tenant-portal.php:6
 msgid "Ein Zugang je Mietpartei: Einladungen, Dokumente, Nachrichten und Zählerstandsmeldungen."
 msgstr ""
 
 #. Author of the plugin
-#: mietnivo-tenant-portal.php
+#: mietnivo-tenant-portal.php:11
 msgid "Mietnivo Contributors"
 msgstr ""
 
 #: includes/class-account.php:12
 #: includes/class-admin.php:32
 #: includes/class-admin.php:161
-#: includes/class-admin.php:226
+#: includes/class-admin.php:232
+#: includes/class-import-admin.php:18
 #: includes/class-meters.php:11
-#: includes/class-portal.php:441
-#: includes/class-portal.php:608
+#: includes/class-portal.php:442
+#: includes/class-portal.php:616
 #: includes/class-settings.php:26
 #: includes/class-tickets.php:34
 #: includes/class-units-admin.php:26
@@ -138,7 +139,7 @@ msgid "Der Benachrichtigungshinweis konnte nicht gespeichert werden."
 msgstr ""
 
 #: includes/class-account.php:261
-#: includes/class-portal.php:393
+#: includes/class-portal.php:394
 #: includes/class-tickets.php:47
 msgid "Neue Information im Mieterportal"
 msgstr ""
@@ -169,7 +170,7 @@ msgid "Von der Mietpartei gepflegte Angaben. Änderungen werden unmittelbar übe
 msgstr ""
 
 #: includes/class-account.php:312
-#: includes/class-admin.php:303
+#: includes/class-admin.php:309
 #: includes/view-account.php:12
 msgid "Anschrift"
 msgstr ""
@@ -194,8 +195,8 @@ msgstr ""
 
 #: includes/class-admin.php:10
 #: includes/class-admin.php:11
-#: includes/class-portal.php:206
-#: includes/class-portal.php:524
+#: includes/class-portal.php:207
+#: includes/class-portal.php:532
 #: includes/view-portal.php:55
 msgid "Mieterportal"
 msgstr ""
@@ -257,646 +258,658 @@ msgstr ""
 msgid "Ungültiger Prüfstatus."
 msgstr ""
 
-#: includes/class-admin.php:168
+#: includes/class-admin.php:171
 msgid "Bitte eine gültige Quelle auswählen."
 msgstr ""
 
-#: includes/class-admin.php:172
+#: includes/class-admin.php:175
 msgid "Für diesen Zähler und Ablesetag ist bereits ein Stand vorhanden. Bitte den vorhandenen Eintrag prüfen."
 msgstr ""
 
-#: includes/class-admin.php:183
+#: includes/class-admin.php:178
+#: includes/class-portal.php:501
+msgid "Die Ablesung konnte nicht gespeichert werden."
+msgstr ""
+
+#: includes/class-admin.php:189
 msgid "Das Portal befindet sich in Vorbereitung. Einladungen sind erst nach Veröffentlichung der geprüften Portalseite möglich."
 msgstr ""
 
-#: includes/class-admin.php:186
+#: includes/class-admin.php:192
 msgid "Diese Mietpartei hat bereits einen Zugang. Ein weiterer Zugang wird nicht erstellt."
 msgstr ""
 
-#: includes/class-admin.php:191
+#: includes/class-admin.php:197
 msgid "Für diese Mietpartei läuft bereits eine Registrierung. Bitte den Vorgang prüfen."
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Einladung ins Mieterportal"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "\" alt=\""
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Ihr Zugang zum Mieterportal"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Guten Tag,"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "mit Ihrem gemeinsamen Mieterzugang können Sie Unterlagen abrufen, Nachrichten an die Verwaltung senden und Zählerstände melden."
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "So aktivieren Sie Ihren Zugang"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Scannen Sie den QR-Code oder öffnen Sie die unten genannte Adresse."
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Geben Sie den Einladungscode und die gemeinsame Kontakt-E-Mail-Adresse Ihrer Mietpartei ein."
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Öffnen Sie unsere Bestätigungs-E-Mail und legen Sie Ihr Passwort fest."
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "\" aria-label=\""
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "QR-Code zur einmaligen Aktivierung"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Einmalig verwendbar bis"
 msgstr ""
 
-#: includes/class-admin.php:208
+#: includes/class-admin.php:214
 msgid "Uhr. Ein neuer Einladungsbrief ersetzt frühere ungenutzte Codes."
 msgstr ""
 
-#: includes/class-admin.php:209
+#: includes/class-admin.php:215
 msgid "Bitte verwenden Sie die bereits mit der Verwaltung vereinbarte E-Mail-Adresse."
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Für Ihren Vertrag gibt es einen gemeinsamen Zugang. Stimmen Sie die Nutzung innerhalb Ihrer Mietpartei ab und bewahren Sie den Brief vertraulich auf."
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Die elektronische Zustellung vereinbaren Sie anschließend gesondert im Portal. Allein durch die Aktivierung ändern sich Ihre bisherigen Kommunikationswege nicht."
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Freundliche Grüße"
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Brief drucken / als PDF speichern"
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Zurück zur Verwaltung"
 msgstr ""
 
-#: includes/class-admin.php:210
+#: includes/class-admin.php:216
 msgid "Der Code wird nicht im Klartext gespeichert. Drucken oder speichern Sie diesen Brief jetzt sicher. Die Empfängeranschrift vor dem Versand bitte prüfen und gegebenenfalls ergänzen."
 msgstr ""
 
-#: includes/class-admin.php:217
+#: includes/class-admin.php:223
 #: includes/class-units-admin.php:143
 msgid "Wohnung"
 msgstr ""
 
-#: includes/class-admin.php:217
-#: includes/class-admin.php:304
-#: includes/class-admin.php:359
+#: includes/class-admin.php:223
+#: includes/class-admin.php:310
+#: includes/class-admin.php:365
+#: includes/class-import-admin.php:109
+#: includes/class-import-admin.php:110
 msgid "Bitte auswählen"
 msgstr ""
 
-#: includes/class-admin.php:234
+#: includes/class-admin.php:240
 msgid "Noch nicht registriert"
 msgstr ""
 
-#: includes/class-admin.php:234
+#: includes/class-admin.php:240
 msgid "E-Mail-Bestätigung offen"
 msgstr ""
 
-#: includes/class-admin.php:234
+#: includes/class-admin.php:240
 msgid "Aktiv"
 msgstr ""
 
-#: includes/class-admin.php:234
+#: includes/class-admin.php:240
 msgid "Gesperrt"
 msgstr ""
 
-#: includes/class-admin.php:234
+#: includes/class-admin.php:240
 msgid "Abgelaufen"
 msgstr ""
 
-#: includes/class-admin.php:284
+#: includes/class-admin.php:290
 msgid "Mieterportal verwalten"
 msgstr ""
 
-#: includes/class-admin.php:284
+#: includes/class-admin.php:290
 msgid "Ein Zugang je Mietpartei · Vorbereitete Pilotversion"
 msgstr ""
 
-#: includes/class-admin.php:286
+#: includes/class-admin.php:292
 msgid "Das Portal ist noch privat und nur für die Verwaltung sichtbar. Einladungen bleiben gesperrt. Vor Veröffentlichung müssen die Testkopie, der Dateispeicher und der E-Mail-Versand geprüft sein."
 msgstr ""
 
-#: includes/class-admin.php:289
+#: includes/class-admin.php:295
 #: includes/class-units-admin.php:108
 msgid "Die Angaben wurden gespeichert."
 msgstr ""
 
-#: includes/class-admin.php:292
+#: includes/class-admin.php:298
 msgid "Der unabhängige Datenschlüssel ist noch nicht eingerichtet. Dokument- und Fotouploads bleiben bis zur Einrichtung von MNVTP_KEY_FILE gesperrt."
 msgstr ""
 
-#: includes/class-admin.php:295
+#: includes/class-admin.php:301
 msgid "fehlgeschlagene E-Mail-Versandvorgänge wurden protokolliert. Bitte Zustellung prüfen; ein erfolgreicher Versandaufruf bestätigt noch keinen Eingang beim Empfänger."
 msgstr ""
 
-#: includes/class-admin.php:297
+#: includes/class-admin.php:303
 msgid "Gebäude und Wohnungen"
 msgstr ""
 
-#: includes/class-admin.php:297
+#: includes/class-admin.php:303
 msgid "Wohnungen und Zähler bleiben bestehen. Für jeden Mieterwechsel wird ein neues Mietverhältnis mit eigenem Zugang angelegt."
 msgstr ""
 
-#: includes/class-admin.php:300
+#: includes/class-admin.php:306
 msgid "Wohnung und Zähler bearbeiten"
 msgstr ""
 
-#: includes/class-admin.php:300
+#: includes/class-admin.php:306
 #: includes/class-units-admin.php:123
 msgid "Mietverhältnisse dieser Wohnung anzeigen"
 msgstr ""
 
-#: includes/class-admin.php:303
+#: includes/class-admin.php:309
 msgid "Gebäude anlegen"
 msgstr ""
 
-#: includes/class-admin.php:303
+#: includes/class-admin.php:309
 msgid "Gebäudenummer"
 msgstr ""
 
-#: includes/class-admin.php:303
+#: includes/class-admin.php:309
 msgid "Gebäudebezeichnung"
 msgstr ""
 
-#: includes/class-admin.php:303
+#: includes/class-admin.php:309
 msgid "Gebäude speichern"
 msgstr ""
 
-#: includes/class-admin.php:304
+#: includes/class-admin.php:310
 msgid "Wohnung anlegen"
 msgstr ""
 
-#: includes/class-admin.php:304
+#: includes/class-admin.php:310
 #: includes/class-units-admin.php:135
 #: includes/class-units-admin.php:143
 msgid "Gebäude"
 msgstr ""
 
-#: includes/class-admin.php:306
+#: includes/class-admin.php:312
 #: includes/class-units-admin.php:125
 #: includes/class-units-admin.php:143
 msgid "Wohnungsnummer"
 msgstr ""
 
-#: includes/class-admin.php:306
+#: includes/class-admin.php:312
 #: includes/class-units-admin.php:125
 msgid "Wohnungsbezeichnung"
 msgstr ""
 
-#: includes/class-admin.php:306
+#: includes/class-admin.php:312
 #: includes/class-units-admin.php:125
 msgid "Wohnung speichern"
 msgstr ""
 
-#: includes/class-admin.php:307
+#: includes/class-admin.php:313
 msgid "Mietparteien"
 msgstr ""
 
-#: includes/class-admin.php:307
+#: includes/class-admin.php:313
 msgid "Wählen Sie die Mietpartei, für die Sie Dokumente oder Nachrichten bereitstellen möchten."
 msgstr ""
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:317
 msgid "Freitextsuche"
 msgstr ""
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:317
 msgid "\" placeholder=\""
 msgstr ""
 
-#: includes/class-admin.php:311
+#: includes/class-admin.php:317
 msgid "Name, Vertragsnummer, Wohnung oder Anschrift"
 msgstr ""
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:318
 msgid "Gebäude filtern"
 msgstr ""
 
-#: includes/class-admin.php:312
+#: includes/class-admin.php:318
 #: includes/class-units-admin.php:135
 msgid "Alle Gebäude"
 msgstr ""
 
-#: includes/class-admin.php:315
+#: includes/class-admin.php:321
 msgid "Wohnung filtern"
 msgstr ""
 
-#: includes/class-admin.php:315
+#: includes/class-admin.php:321
 msgid "Alle Wohnungen"
 msgstr ""
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:324
 msgid "Zugangsstatus filtern"
 msgstr ""
 
-#: includes/class-admin.php:318
+#: includes/class-admin.php:324
 msgid "Alle Zugangsstatus"
 msgstr ""
 
-#: includes/class-admin.php:320
+#: includes/class-admin.php:326
 msgid "Mietparteien filtern"
 msgstr ""
 
-#: includes/class-admin.php:320
+#: includes/class-admin.php:326
 msgid "Filter zurücksetzen"
 msgstr ""
 
-#: includes/class-admin.php:321
+#: includes/class-admin.php:327
 msgid " Mietparteien"
 msgstr ""
 
-#: includes/class-admin.php:321
+#: includes/class-admin.php:327
 msgid "Keine Mietparteien für diese Filter gefunden."
 msgstr ""
 
-#: includes/class-admin.php:325
+#: includes/class-admin.php:331
 msgid "Mietparteien blättern"
 msgstr ""
 
-#: includes/class-admin.php:326
+#: includes/class-admin.php:332
+#: includes/class-import-admin.php:128
+#: includes/class-import-admin.php:141
 msgid "Zurück"
 msgstr ""
 
-#: includes/class-admin.php:327
+#: includes/class-admin.php:333
 msgid "Seite"
 msgstr ""
 
-#: includes/class-admin.php:327
+#: includes/class-admin.php:333
 msgid "von"
 msgstr ""
 
-#: includes/class-admin.php:328
+#: includes/class-admin.php:334
+#: includes/class-import-admin.php:128
+#: includes/class-import-admin.php:142
 msgid "Weiter"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:337
 msgid "Mietpartei anlegen"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:337
 msgid "Eindeutige Vertrags-/Mietparteiennummer"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:337
 msgid "Bezeichnung der Mietpartei"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:337
 msgid "Vereinbarte Kontakt-E-Mail (optional)"
 msgstr ""
 
-#: includes/class-admin.php:331
+#: includes/class-admin.php:337
 msgid "Wenn hinterlegt, kann nur diese E-Mail-Adresse die Einladung einlösen. Ohne Vorgabe legitimiert der vertrauliche Brief die erstmalige Registrierung."
 msgstr ""
 
-#: includes/class-admin.php:334
+#: includes/class-admin.php:340
 msgid "Zugang:"
 msgstr ""
 
-#: includes/class-admin.php:336
+#: includes/class-admin.php:342
 msgid "Einladungsbrief mit QR-Code erstellen"
 msgstr ""
 
-#: includes/class-admin.php:336
+#: includes/class-admin.php:342
 msgid "30 Tage gültig. Frühere ungenutzte Einladungen werden ungültig."
 msgstr ""
 
-#: includes/class-admin.php:338
+#: includes/class-admin.php:344
 msgid "Aktivierungsmail erneut senden"
 msgstr ""
 
-#: includes/class-admin.php:340
+#: includes/class-admin.php:346
 msgid "Ein Zugang ist zugeordnet. Es wird kein weiterer Zugang für diesen Vertrag erstellt."
 msgstr ""
 
-#: includes/class-admin.php:340
+#: includes/class-admin.php:346
 msgid "Zugang wieder freigeben"
 msgstr ""
 
-#: includes/class-admin.php:340
+#: includes/class-admin.php:346
 msgid "Mieterzugang sperren"
 msgstr ""
 
-#: includes/class-admin.php:343
+#: includes/class-admin.php:349
 msgid "Mieterprofil und Kündigung"
 msgstr ""
 
-#: includes/class-admin.php:343
+#: includes/class-admin.php:349
 msgid "Die Angaben werden der Mietpartei im Profil angezeigt. Das Erfassen einer Kündigung versendet keine Erklärung."
 msgstr ""
 
-#: includes/class-admin.php:345
-#: includes/class-admin.php:372
-#: includes/class-portal.php:200
+#: includes/class-admin.php:351
+#: includes/class-admin.php:378
+#: includes/class-portal.php:201
 #: includes/view-portal.php:119
 msgid "Mietpartei"
 msgstr ""
 
-#: includes/class-admin.php:346
+#: includes/class-admin.php:352
 msgid "Bei einem Mieterwechsel ein neues Mietverhältnis mit dieser Wohnung anlegen. Der bisherige Vertrag und seine Unterlagen bleiben erhalten."
 msgstr ""
 
-#: includes/class-admin.php:347
+#: includes/class-admin.php:353
 #: includes/view-portal.php:119
 msgid "Mietbeginn"
 msgstr ""
 
-#: includes/class-admin.php:347
+#: includes/class-admin.php:353
 #: includes/view-portal.php:119
 msgid "Mietende"
 msgstr ""
 
-#: includes/class-admin.php:348
+#: includes/class-admin.php:354
 msgid "Kündigung / Vereinbarung eingegangen am"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:355
 msgid "Beendigungsart"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:355
 msgid "Keine Kündigung erfasst"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:355
 msgid "Kündigung durch Mietpartei"
 msgstr ""
 
-#: includes/class-admin.php:349
+#: includes/class-admin.php:355
 msgid "Aufhebungsvereinbarung"
 msgstr ""
 
-#: includes/class-admin.php:352
+#: includes/class-admin.php:358
 msgid "Portalzugang längstens bis:"
 msgstr ""
 
-#: includes/class-admin.php:352
+#: includes/class-admin.php:358
 msgid "Noch kein Mietende hinterlegt"
 msgstr ""
 
-#: includes/class-admin.php:352
+#: includes/class-admin.php:358
 msgid "25 Kalendermonate nach Mietende. Danach werden auch bestehende Sitzungen gesperrt. Eine frühere manuelle Sperre bleibt möglich. Dokumente werden durch die Zugangssperre nicht gelöscht."
 msgstr ""
 
-#: includes/class-admin.php:352
+#: includes/class-admin.php:358
 msgid "Profil und Kündigung speichern"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "Dokument bereitstellen"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "Wählen Sie eine PDF-Datei aus und stellen Sie diese der ausgewählten Mietpartei bereit. Bereitgestellte PDFs werden nicht überschrieben; Korrekturen stellen Sie als neues Dokument mit einem eindeutigen Titel bereit. Vor jedem Abruf werden Dateigröße und SHA-256-Prüfsumme geprüft. Unter jedem bereitgestellten Dokument sehen Sie „Durch Mietpartei abgerufen“ mit Datum, Uhrzeit und Konto-ID oder „Noch nicht durch die Mietpartei abgerufen“. Verwaltungsabrufe zählen nicht."
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 #: includes/view-portal.php:63
 msgid "Titel"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "Kategorie"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 #: includes/class-portal.php:22
 msgid "Vertrag"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 #: includes/class-portal.php:22
 msgid "Abrechnung"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 #: includes/class-portal.php:22
 msgid "Mitteilung"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 #: includes/class-portal.php:22
 msgid "Sonstiges"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "PDF-Datei (maximal 15 MB)"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "Empfänger: ausschließlich"
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "und berechtigte Verwalter."
 msgstr ""
 
-#: includes/class-admin.php:354
+#: includes/class-admin.php:360
 msgid "PDF bereitstellen"
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:362
 msgid "Durch Mietpartei abgerufen: "
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:362
 msgid "Noch nicht durch die Mietpartei abgerufen"
 msgstr ""
 
-#: includes/class-admin.php:356
+#: includes/class-admin.php:362
 msgid "PDF prüfen"
 msgstr ""
 
-#: includes/class-admin.php:358
+#: includes/class-admin.php:364
 msgid "Messstellen und Zählergeräte der Wohnung"
 msgstr ""
 
-#: includes/class-admin.php:358
+#: includes/class-admin.php:364
 msgid "Messstellen, Geräte und Gültigkeitszeiträume verwalten Sie direkt an der Wohnung."
 msgstr ""
 
-#: includes/class-admin.php:358
+#: includes/class-admin.php:364
 msgid "Messstellen und Geräte bearbeiten"
 msgstr ""
 
-#: includes/class-admin.php:359
+#: includes/class-admin.php:365
 msgid "Zählerstand eintragen"
 msgstr ""
 
-#: includes/class-admin.php:359
+#: includes/class-admin.php:365
 msgid "Für Ablesungen der Verwaltung oder eines Messdienstes. Datum und Quelle werden gespeichert; der Stand bleibt dem Wohnungszähler zugeordnet."
 msgstr ""
 
-#: includes/class-admin.php:359
+#: includes/class-admin.php:365
 #: includes/class-units-admin.php:128
 #: includes/view-portal.php:99
 msgid "Zähler"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Ablesedatum"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Zählerstand (ohne Tausenderpunkte)"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 #: includes/view-meter-points-admin.php:42
 msgid "z. B. 1234,567"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
+#: includes/class-import-admin.php:126
 msgid "Quelle"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Eigene Ablesung / Verwaltung"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "ista"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Anderer Messdienst"
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Verwaltungseinträge werden als bestätigt gespeichert. Es erfolgt keine automatische Übernahme in WISO."
 msgstr ""
 
-#: includes/class-admin.php:361
+#: includes/class-admin.php:367
 msgid "Zählerstand speichern"
 msgstr ""
 
-#: includes/class-admin.php:362
+#: includes/class-admin.php:368
 msgid "Zählerstandsmeldungen prüfen"
 msgstr ""
 
-#: includes/class-admin.php:364
+#: includes/class-admin.php:370
 msgid "Zählerfoto herunterladen"
 msgstr ""
 
-#: includes/class-admin.php:365
+#: includes/class-admin.php:371
 msgid "Prüfung"
 msgstr ""
 
-#: includes/class-admin.php:365
+#: includes/class-admin.php:371
 msgid "Bestätigt"
 msgstr ""
 
-#: includes/class-admin.php:365
+#: includes/class-admin.php:371
 #: includes/view-portal.php:111
 msgid "Rückfrage erforderlich"
 msgstr ""
 
-#: includes/class-admin.php:365
+#: includes/class-admin.php:371
 msgid "Prüfstatus speichern"
 msgstr ""
 
-#: includes/class-admin.php:365
+#: includes/class-admin.php:371
 msgid "Die Prüfung überträgt keine Daten automatisch in WISO oder eine Abrechnung."
 msgstr ""
 
-#: includes/class-admin.php:370
+#: includes/class-admin.php:376
 msgid "Nachrichten beantworten"
 msgstr ""
 
-#: includes/class-admin.php:372
+#: includes/class-admin.php:378
 #: includes/view-portal.php:89
 msgid "Verwaltung"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 #: includes/view-portal.php:91
 msgid "Antwort"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 #: includes/view-meter-points-admin.php:23
 msgid "Status"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 msgid "In Bearbeitung"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 #: includes/view-meter-points-admin.php:27
 msgid "Offen"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 msgid "Erledigt"
 msgstr ""
 
-#: includes/class-admin.php:373
+#: includes/class-admin.php:379
 #: includes/view-portal.php:91
 msgid "Antwort senden"
 msgstr ""
 
-#: includes/class-admin.php:376
+#: includes/class-admin.php:382
 msgid "Dokumentierte Kommunikationswahl"
 msgstr ""
 
-#: includes/class-admin.php:377
+#: includes/class-admin.php:383
 msgid "Noch keine Erklärung abgegeben."
 msgstr ""
 
-#: includes/class-admin.php:379
+#: includes/class-admin.php:385
 msgid "Vertretungsberechtigung bestätigt:"
 msgstr ""
 
-#: includes/class-admin.php:379
+#: includes/class-admin.php:385
 msgid "Ja"
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Freigabe der Kommunikationsvereinbarung"
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Die Textfassung ist ein Entwurf. Vor einer Freigabe müssen Wortlaut, Vertretung der Mietpartei, Zustellung und alternative Kommunikationswege rechtlich und organisatorisch abgestimmt sein."
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Entwurf lesen"
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Fassung:"
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Der Text und die Abläufe sind abgestimmt. Die freiwillige Wahl darf im Portal angeboten werden."
 msgstr ""
 
-#: includes/class-admin.php:382
+#: includes/class-admin.php:388
 msgid "Freigabe speichern"
 msgstr ""
 
@@ -997,6 +1010,130 @@ msgstr ""
 msgid "Bitte ein gültiges tatsächliches Ablesedatum angeben, das nicht in der Zukunft liegt."
 msgstr ""
 
+#: includes/class-import-admin.php:11
+msgid "Zählerdaten-API"
+msgstr ""
+
+#: includes/class-import-admin.php:85
+msgid "Die Datenquelle konnte nicht gespeichert werden. Bitte Zugang, Gebäude und Gerätezuordnungen prüfen."
+msgstr ""
+
+#: includes/class-import-admin.php:101
+msgid "Zählerdaten-API und Importhistorie"
+msgstr ""
+
+#: includes/class-import-admin.php:102
+msgid "Prüfläufe speichern keine Ablesungen oder Importprotokolle. Erst eine gesondert freigegebene Quelle darf importieren. Geänderte Stichtagswerte werden vor dem Ersetzen verschlüsselt historisiert."
+msgstr ""
+
+#: includes/class-import-admin.php:104
+msgid "Zuerst einen eigenen WordPress-Benutzer mit der Rolle „Zählerdatenquelle“ anlegen und dort ein Anwendungspasswort erstellen. Niemals einen Verwalter- oder Mieterzugang verwenden."
+msgstr ""
+
+#: includes/class-import-admin.php:105
+#: includes/class-settings.php:44
+msgid "aktiv"
+msgstr ""
+
+#: includes/class-import-admin.php:105
+msgid "gesperrt"
+msgstr ""
+
+#: includes/class-import-admin.php:108
+msgid "Datenquellenkennung"
+msgstr ""
+
+#: includes/class-import-admin.php:109
+msgid "Technischer Benutzer"
+msgstr ""
+
+#: includes/class-import-admin.php:110
+msgid "Vorhandenes Anwendungspasswort"
+msgstr ""
+
+#: includes/class-import-admin.php:111
+msgid "Freigegebene Gebäude-IDs, durch Komma getrennt"
+msgstr ""
+
+#: includes/class-import-admin.php:113
+msgid "Gerätezuordnung: pro Zeile externe Kennung=Portal-Geräte-ID"
+msgstr ""
+
+#: includes/class-import-admin.php:114
+msgid "Datenquelle für Prüfläufe freigeben"
+msgstr ""
+
+#: includes/class-import-admin.php:115
+msgid "Importe und historisierte Aktualisierungen für diese Quelle erlauben"
+msgstr ""
+
+#: includes/class-import-admin.php:116
+msgid "Datenquelle speichern"
+msgstr ""
+
+#: includes/class-import-admin.php:125
+msgid "Importprotokoll"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+#: includes/class-import-admin.php:130
+msgid "Zeitpunkt"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+msgid "Paket"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+#: includes/class-import-admin.php:130
+msgid "Stichtag"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+msgid "Neu"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+msgid "Aktualisiert"
+msgstr ""
+
+#: includes/class-import-admin.php:126
+msgid "Unverändert"
+msgstr ""
+
+#: includes/class-import-admin.php:129
+msgid "Historisierte Zählerstände"
+msgstr ""
+
+#: includes/class-import-admin.php:130
+msgid "Zähler / Ablesung"
+msgstr ""
+
+#: includes/class-import-admin.php:130
+msgid "Vorheriger Wert"
+msgstr ""
+
+#: includes/class-import-admin.php:130
+msgid "Neuer Wert"
+msgstr ""
+
+#: includes/class-import-api.php:30
+#: includes/class-import-api.php:31
+#: includes/class-import-api.php:33
+msgid "Zählerdatenquelle"
+msgstr ""
+
+#: includes/class-import-api.php:71
+msgid "Die Zählerdaten-Anfrage wurde abgewiesen."
+msgstr ""
+
+#: includes/class-import-api.php:240
+#: includes/class-meters.php:132
+#: includes/view-meter-points-admin.php:17
+#: includes/view-meter-points-admin.php:47
+msgid "Einheiten"
+msgstr ""
+
 #: includes/class-maintenance.php:10
 msgid "Die Migration benötigt den geschützten Wartungszugang."
 msgstr ""
@@ -1037,12 +1174,6 @@ msgstr ""
 
 #: includes/class-meters.php:119
 msgid "Die Angaben konnten nicht gespeichert werden."
-msgstr ""
-
-#: includes/class-meters.php:132
-#: includes/view-meter-points-admin.php:17
-#: includes/view-meter-points-admin.php:47
-msgid "Einheiten"
 msgstr ""
 
 #: includes/class-meters.php:133
@@ -1132,7 +1263,7 @@ msgstr ""
 
 #: includes/class-portal.php:123
 #: includes/class-portal.php:125
-#: includes/class-portal.php:212
+#: includes/class-portal.php:213
 #: includes/view-portal.php:32
 msgid "Verwaltungszugang"
 msgstr ""
@@ -1160,40 +1291,40 @@ msgstr ""
 msgid "Der Mieterzugang ist noch nicht aktiviert, gesperrt oder nach Ende der Zugangsfrist abgelaufen. Bitte wenden Sie sich an die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:252
+#: includes/class-portal.php:253
 msgid "Wohnungsübernahme fehlgeschlagen."
 msgstr ""
 
-#: includes/class-portal.php:255
+#: includes/class-portal.php:256
 msgid "Zählerübernahme fehlgeschlagen."
 msgstr ""
 
-#: includes/class-portal.php:264
+#: includes/class-portal.php:265
 msgid "Bitte eine vorhandene Wohnung auswählen."
 msgstr ""
 
-#: includes/class-portal.php:281
+#: includes/class-portal.php:282
 msgid "Dieser Zähler ist für Ihre Wohnung und diesen Mietzeitraum nicht verfügbar."
 msgstr ""
 
 #. translators: 1: number of visible documents, 2: total documents.
-#: includes/class-portal.php:336
+#: includes/class-portal.php:337
 #, php-format
 msgid "%1$d von %2$d Dokumenten"
 msgstr ""
 
-#: includes/class-portal.php:365
+#: includes/class-portal.php:366
 msgid "Mieterportal: E-Mail bestätigen und Passwort festlegen"
 msgstr ""
 
-#: includes/class-portal.php:365
+#: includes/class-portal.php:366
 msgid ""
 "\n"
 "\n"
 "Wenn Sie diese Registrierung nicht veranlasst haben, verwenden Sie den Link nicht und kontaktieren Sie die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:375
+#: includes/class-portal.php:376
 msgid ""
 "\n"
 "\n"
@@ -1201,133 +1332,133 @@ msgid ""
 ""
 msgstr ""
 
-#: includes/class-portal.php:393
+#: includes/class-portal.php:394
 msgid ""
 "Im Mieterportal liegt eine neue Information bereit. Bitte melden Sie sich an:\n"
 ""
 msgstr ""
 
-#: includes/class-portal.php:394
+#: includes/class-portal.php:395
 msgid ""
 "\n"
 "\n"
 "Diese E-Mail enthält aus Datenschutzgründen keine Nachrichtentexte oder Dokumente."
 msgstr ""
 
-#: includes/class-portal.php:407
+#: includes/class-portal.php:408
 msgid "Bitte alle Pflichtfelder vollständig und in zulässiger Länge ausfüllen."
 msgstr ""
 
-#: includes/class-portal.php:427
+#: includes/class-portal.php:428
 msgid "Diese Aktion benötigt eine Formularübermittlung."
 msgstr ""
 
-#: includes/class-portal.php:430
+#: includes/class-portal.php:431
 msgid "Die Sitzung ist abgelaufen. Bitte laden Sie das Formular neu."
 msgstr ""
 
-#: includes/class-portal.php:434
+#: includes/class-portal.php:435
 msgid "Das Mieterportal ist noch nicht freigeschaltet."
 msgstr ""
 
-#: includes/class-portal.php:449
+#: includes/class-portal.php:450
 msgid "Bitte melden Sie sich mit einem aktivierten Mieterzugang an."
 msgstr ""
 
-#: includes/class-portal.php:456
+#: includes/class-portal.php:457
 msgid "Bitte verwenden Sie die Ticketfunktion im Portal."
 msgstr ""
 
-#: includes/class-portal.php:461
+#: includes/class-portal.php:462
 msgid "Ungültiger Nachrichtentyp."
 msgstr ""
 
-#: includes/class-portal.php:480
+#: includes/class-portal.php:489
 msgid "Dieser Zähler ist nicht mehr aktiv."
 msgstr ""
 
-#: includes/class-portal.php:486
+#: includes/class-portal.php:493
 msgid "Dieser Wert wurde für das angegebene Datum bereits gemeldet."
 msgstr ""
 
-#: includes/class-portal.php:506
+#: includes/class-portal.php:514
 msgid "Bitte eine gültige Auswahl treffen."
 msgstr ""
 
-#: includes/class-portal.php:509
+#: includes/class-portal.php:517
 msgid "Die Vereinbarung ist noch nicht freigegeben oder die erforderlichen Bestätigungen fehlen."
 msgstr ""
 
-#: includes/class-portal.php:515
+#: includes/class-portal.php:523
 #: includes/class-units-admin.php:95
 msgid "Unbekannte Aktion."
 msgstr ""
 
-#: includes/class-portal.php:523
+#: includes/class-portal.php:531
 msgid "Die Aktion konnte nicht abgeschlossen werden. Bitte wenden Sie sich an die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:524
+#: includes/class-portal.php:532
 msgid "Zurück zum Mieterportal"
 msgstr ""
 
-#: includes/class-portal.php:531
+#: includes/class-portal.php:539
 msgid "Die Angaben konnten nicht gespeichert werden. Bitte kontaktieren Sie die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:538
+#: includes/class-portal.php:546
 msgid "Ungültiger Datentyp."
 msgstr ""
 
-#: includes/class-portal.php:542
+#: includes/class-portal.php:550
 msgid "Dieser Eintrag ist nicht verfügbar."
 msgstr ""
 
-#: includes/class-portal.php:556
+#: includes/class-portal.php:564
 msgid "Zu viele Versuche. Bitte versuchen Sie es in 15 Minuten erneut."
 msgstr ""
 
-#: includes/class-portal.php:560
+#: includes/class-portal.php:568
 msgid "Bitte einen gültigen Einladungscode und eine gültige E-Mail-Adresse angeben."
 msgstr ""
 
-#: includes/class-portal.php:565
+#: includes/class-portal.php:573
 msgid "Die Einladung kann mit diesen Angaben nicht verwendet werden. Bitte wenden Sie sich an die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:570
+#: includes/class-portal.php:578
 msgid "Die Einladung wird bereits verarbeitet oder wurde verwendet."
 msgstr ""
 
-#: includes/class-portal.php:576
+#: includes/class-portal.php:584
 msgid "Die Einladung ist nicht mehr gültig."
 msgstr ""
 
-#: includes/class-portal.php:580
+#: includes/class-portal.php:588
 msgid "Der Zugang konnte nicht angelegt werden. Bitte kontaktieren Sie die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:584
+#: includes/class-portal.php:592
 msgid "Die Zuordnung konnte nicht gespeichert werden. Bitte kontaktieren Sie die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:597
+#: includes/class-portal.php:605
 msgid "Bitte prüfen Sie Ihr E-Mail-Postfach. Über den Bestätigungslink legen Sie Ihr Passwort fest und aktivieren den Zugang Ihrer Mietpartei."
 msgstr ""
 
-#: includes/class-portal.php:597
+#: includes/class-portal.php:605
 msgid "Der Zugang wurde vorbereitet, die Aktivierungsmail konnte aber nicht versendet werden. Bitte kontaktieren Sie die Verwaltung."
 msgstr ""
 
-#: includes/class-portal.php:598
+#: includes/class-portal.php:606
 msgid "Zum Mieterportal"
 msgstr ""
 
-#: includes/class-portal.php:598
+#: includes/class-portal.php:606
 msgid "Registrierung"
 msgstr ""
 
-#: includes/class-portal.php:615
+#: includes/class-portal.php:623
 msgid "Der Downloadlink ist abgelaufen. Bitte laden Sie die Portalseite neu."
 msgstr ""
 
@@ -1422,10 +1553,6 @@ msgstr ""
 
 #: includes/class-settings.php:44
 msgid "Verschlüsselte Tabellen:"
-msgstr ""
-
-#: includes/class-settings.php:44
-msgid "aktiv"
 msgstr ""
 
 #: includes/class-settings.php:44

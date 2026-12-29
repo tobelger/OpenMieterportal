@@ -96,9 +96,12 @@ def plan(database, config, cutoff, verify=True):
             deadline = time.monotonic() + 60
             values = set()
             newest = None
+            newest_second = None
             # Fixed schema/query; IDs and dates are bound values, never SQL text.
-            cursor = conn.execute("SELECT payload_json,received_at_utc FROM readings WHERE meter_id=? AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') ELSE NULL END=?", (raw_id, cutoff))
+            cursor = conn.execute("SELECT payload_json,received_at_utc FROM readings WHERE meter_id=? AND CASE WHEN json_valid(payload_json) THEN json_extract(payload_json,'$.target_date') ELSE NULL END=? ORDER BY received_at_utc DESC", (raw_id, cutoff))
             for payload, received in cursor:
+                if newest_second is not None and isinstance(received, str) and received[:19] < newest_second:
+                    break  # UTC ISO timestamps sort by whole second; inspect all fractional ties.
                 if not isinstance(payload, str) or len(payload.encode('utf-8')) > 65536:
                     raise ValueError('Oversized collector record')
                 item = decode(payload)
@@ -115,6 +118,7 @@ def plan(database, config, cutoff, verify=True):
                 value = Decimal(value_string(item.get('target_kwh')))
                 if newest is None or observed > newest:
                     newest = observed
+                    newest_second = received[:19]
                     values = {value}
                 elif observed == newest:
                     values.add(value)
@@ -126,7 +130,8 @@ def plan(database, config, cutoff, verify=True):
     batches = []
     for start in range(0, len(rows), 50):
         portion = rows[start:start + 50]
-        digest = hashlib.sha256(json.dumps(portion, sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:20]
+        identity = [{key: value for key, value in row.items() if key != 'value'} for row in portion]
+        digest = hashlib.sha256(json.dumps(identity, sort_keys=True, separators=(',', ':')).encode()).hexdigest()[:20]
         batches.append({'source': config['source'], 'batch_id': 'cutoff-' + cutoff + '-' + digest + '-p' + str(start // 50 + 1), 'dry_run': True, 'cutoff_date': cutoff, 'readings': portion})
     return batches, skipped
 

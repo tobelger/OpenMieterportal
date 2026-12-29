@@ -197,6 +197,7 @@ final class MNVTP_Portal
             dbDelta('CREATE TABLE ' . self::table($name) . " (\n$definition\n) $cc;");
         }
         MNVTP_Data::install();
+        MNVTP_Import_Store::install();
         add_role('mnvtp_tenant', __('Mietpartei', 'mietnivo-tenant-portal'), ['read' => true]);
         $admin = get_role('administrator');
         if ($admin) {
@@ -474,31 +475,38 @@ Diese E-Mail enthält aus Datenschutzgründen keine Nachrichtentexte oder Dokume
                 self::event('message_created', $mnvtp_hid, (int) $mnvtp_thread->id);
                 self::notify($mnvtp_hid, false);
             } elseif ($operation === 'reading') {
-                $date = MNVTP_Domain::date((string) (sanitize_text_field(wp_unslash($_POST['read_at'] ?? ''))));
-                $mnvtp_meter = self::meter_for_reading(absint($_POST['meter_id'] ?? 0), $mnvtp_h, $date);
-                if (!(int) $mnvtp_meter->active) {
-                    throw new InvalidArgumentException(esc_html__('Dieser Zähler ist nicht mehr aktiv.', 'mietnivo-tenant-portal'));
-                }
-                $mnvtp_value = MNVTP_Domain::reading((string) (sanitize_text_field(wp_unslash($_POST['value'] ?? ''))));
-                $date = MNVTP_Domain::date((string) (sanitize_text_field(wp_unslash($_POST['read_at'] ?? ''))));
-                $exists = $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE meter_id=%d AND read_at=%s', self::table('readings'), $mnvtp_meter->id, $date));
-                if ($exists) {
-                    throw new InvalidArgumentException(esc_html__('Dieser Wert wurde für das angegebene Datum bereits gemeldet.', 'mietnivo-tenant-portal'));
-                }
-                $photo = '';
-                if (!empty($_FILES['photo']['name'])) {
-                    // Raw upload metadata is validated by is_uploaded_file, finfo, size and image checks in MNVTP_Storage.
-                    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-                    $photo = MNVTP_Storage::upload($_FILES['photo'], false)['storage_key'];
-                }
-                try {
-                    self::insert('readings', ['household_id' => $mnvtp_hid, 'meter_id' => $mnvtp_meter->id, 'value' => $mnvtp_value, 'read_at' => $date, 'source' => 'mieter', 'status' => 'ungeprueft', 'photo_key' => $photo, 'created_at' => self::now()]);
-                } catch (Throwable $e) {
-                    if ($photo) {
-                        MNVTP_Storage::discard_unlinked($photo);
-                    } throw $e;
-                }
-                self::event('reading_created', $mnvtp_hid, (int) $wpdb->insert_id);
+                $date = MNVTP_Domain::date((string)sanitize_text_field(wp_unslash($_POST['read_at'] ?? '')));
+                $meter_id = absint($_POST['meter_id'] ?? 0);
+                $value = MNVTP_Domain::reading((string)sanitize_text_field(wp_unslash($_POST['value'] ?? '')));
+                // Raw upload metadata is validated by is_uploaded_file, finfo, size and image checks in MNVTP_Storage.
+                // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+                $upload = $_FILES['photo'] ?? null;
+                $meter = self::meter_for_reading($meter_id, $mnvtp_h, $date);
+                $reading_id = MNVTP_Meters::transaction((int)$meter->point_id, static function () use ($mnvtp_h, $mnvtp_hid, $date, $meter_id, $value, $upload) {
+                    global $wpdb;
+                    $meter = self::meter_for_reading($meter_id, $mnvtp_h, $date);
+                    if (!(int)$meter->active) {
+                        throw new InvalidArgumentException(esc_html__('Dieser Zähler ist nicht mehr aktiv.', 'mietnivo-tenant-portal'));
+                    }
+                    $exists = $wpdb->get_var($wpdb->prepare('SELECT id FROM %i WHERE meter_id=%d AND read_at=%s', self::table('readings'), $meter->id, $date));
+                    if ($exists) {
+                        throw new InvalidArgumentException(esc_html__('Dieser Wert wurde für das angegebene Datum bereits gemeldet.', 'mietnivo-tenant-portal'));
+                    }
+                    $photo = '';
+                    if (is_array($upload) && !empty($upload['name'])) {
+                        $photo = MNVTP_Storage::upload($upload, false)['storage_key'];
+                    }
+                    try {
+                        if (self::insert('readings', ['household_id' => $mnvtp_hid, 'meter_id' => $meter->id, 'value' => $value, 'read_at' => $date, 'source' => 'mieter', 'status' => 'ungeprueft', 'photo_key' => $photo, 'created_at' => self::now()]) === false) {
+                            throw new RuntimeException(esc_html__('Die Ablesung konnte nicht gespeichert werden.', 'mietnivo-tenant-portal'));
+                        }
+                    } catch (Throwable $e) {
+                        if ($photo) { MNVTP_Storage::discard_unlinked($photo); }
+                        throw $e;
+                    }
+                    return (int)$wpdb->insert_id;
+                });
+                self::event('reading_created', $mnvtp_hid, $reading_id);
                 self::notify($mnvtp_hid, false);
             } elseif ($operation === 'preference') {
                 $choice = sanitize_key($_POST['choice'] ?? '');

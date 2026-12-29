@@ -2,10 +2,10 @@
 Contributors: tobelger
 Tags: tenant portal, property management, documents, meter readings, support
 Requires at least: 6.6
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.1
 Requires Plugins: supportcandy
-Stable tag: 0.12.1
+Stable tag: 0.13.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -16,6 +16,7 @@ A shared account per tenancy for contracts, private documents, tenant enquiries 
 Mietnivo Tenant Portal adds a tenant portal to an existing WordPress website. Buildings and apartments retain their measuring points and meter history when tenants change.
 
 Features include:
+
 * One shared account per tenancy, with a single-use 16-character invitation valid for 30 days.
 * Printable invitation letters with locally generated QR codes and configurable branding.
 * Contract dates, termination dates and rent components with effective dates.
@@ -25,6 +26,7 @@ Features include:
 * Contact profiles, required bank details when saving, password verification for bank changes and confirmed email-address changes.
 * Immediate, daily or weekly notifications. Account confirmations and security notifications are immediate.
 * Optional context-bound encryption using AES-256-GCM and a separate server-side key file.
+* Opt-in, application-password-authenticated meter API with dry runs, explicit source/device scopes, atomic imports, idempotency and encrypted correction history.
 * Optional manager email two-factor enforcement through the official free Two Factor plugin.
 
 The interface supports WordPress translation functions. The clean distribution uses only its canonical tables, configuration names and shortcodes. Importing earlier prototypes is a separate operator maintenance task. No Divi, Timber, WPForms, subscription or paid SupportCandy add-on is required.
@@ -71,6 +73,14 @@ No. Deactivation preserves records and files to avoid accidental loss. Review re
 
 == Changelog ==
 
+= 0.13.1 =
+* Add separately enabled transactional meter imports, safe packet replay, stale-observation protection and encrypted before/after correction history.
+* Coordinate manual readings and imports with measuring-point locks; add paginated manager audit views.
+* Provide operator tooling for verified weekly chunk-snapshot reconstruction and monthly-register imports.
+
+= 0.13.0 =
+Add an opt-in, read-only meter preflight API, dedicated machine role, credential-bound device scopes and bounded strict validation. No measurement import/write endpoint is enabled. Configuration and limits: https://github.com/tobelger/OpenMieterportal/blob/main/API.md
+
 = 0.12.1 =
 * Correct the localized document counter and test the PHP-to-JavaScript formatting contract.
 
@@ -100,6 +110,9 @@ No. Deactivation preserves records and files to avoid accidental loss. Review re
 * Prevent overlapping long rent-component labels.
 
 == Upgrade Notice ==
+
+= 0.13.1 =
+Back up first. Meter imports require independent encryption keys, InnoDB and an explicitly configured source. Dry runs remain available without enabling writes. Configuration: https://github.com/tobelger/OpenMieterportal/blob/main/API.md
 
 = 0.12.0 =
 Back up before upgrading. Earlier prototype installations require a separately verified data import. Encryption requires separate explicit configuration and migration; see SECURITY.md.

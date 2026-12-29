@@ -1,3 +1,11 @@
+# 0.13.1 – Transactional imports and correction history
+
+Add explicitly enabled, scoped imports with atomic batches, persistent request hashes, replay protection, encrypted before/after revisions and provenance. Refuse stale source observations and ambiguous device/day records. Serialize manual entries and device exchanges with imports. Add manager history/ledger pagination and Python 3.8 Synology tools for verified database-only reconstruction of weekly chunk snapshots and subsequent monthly-register imports.
+
+# 0.13.0 – Read-only meter API preflight
+
+Add a strictly scoped application-password-only validation endpoint and management configuration for independent meter sources. Require HTTPS, explicit building/device mappings, bounded JSON batches, exact decimals and measurement timestamps. Reject foreign devices, unsupported fields, wrong dates and existing-value conflicts. No measurement writes or source uploads. Machine accounts cannot use other REST routes, browser login or XML-RPC. Add plaintext/encrypted integration and real HTTP authentication tests.
+
 # 0.12.1 – Document counter
 
 Restore numbered numeric placeholders in the localized document counter; add server/browser format-contract regression coverage and remove duplicate canonical-shortcode checks.

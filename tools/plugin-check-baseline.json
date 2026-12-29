@@ -2,16 +2,16 @@
   "checker": "WordPress Plugin Check 2.2.0",
   "reviewed_warning_limits": {
     "WordPress.DB.DirectDatabaseQuery.DirectQuery": {
-      "maximum": 69,
-      "reason": "Owned relational tables, encrypted blob storage, bounded integrity snapshots, atomic rate counters/locks and transactional legacy option/meta migration without equivalent high-level atomic APIs."
+      "maximum": 86,
+      "reason": "Owned relational tables, encrypted blobs, transactional import ledger/history/provenance, fresh object authorization and point-row locks; no equivalent atomic high-level API."
     },
     "WordPress.DB.DirectDatabaseQuery.NoCaching": {
-      "maximum": 62,
+      "maximum": 77,
       "reason": "Authorization, locks and encrypted field hydration use fresh reads; persistent caching of decrypted tenant data is intentionally avoided."
     },
     "WordPress.Security.NonceVerification.Recommended": {
-      "maximum": 20,
-      "reason": "Read-only, sanitized GET filters/navigation and preflight routing; write handlers separately verify their operation-specific nonce."
+      "maximum": 29,
+      "reason": "Read-only sanitized GET filters, source/history selectors and pagination behind manager capabilities; write handlers separately verify operation-specific nonces."
     }
   }
 }

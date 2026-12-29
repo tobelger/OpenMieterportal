@@ -26,6 +26,10 @@ jobs:
           find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
           php tests/test-domain.php
           php tests/test-reading-display.php
+      - name: Collector adapter checks
+        run: |
+          python3 tests/test-datensammler-preflight.py
+          python3 tests/test-nas-import.py
       - name: Browser DOM checks
         run: |
           npm install --prefix /tmp/mnvtp-js --no-audit --no-fund jsdom@26.1.0
@@ -51,6 +55,10 @@ jobs:
           php tests/test-account.php
           php tests/test-encryption.php
           php tests/test-submission.php
+          php tests/test-import-api.php
+          php tests/test-import-admin.php
+          php tests/test-import-write.php
+          MNVTP_TEST_API_ENCRYPTION=1 php tests/test-import-api.php
           php tests/test-review.php
           php tests/test-consent-display.php
           php tests/test-meter-points.php

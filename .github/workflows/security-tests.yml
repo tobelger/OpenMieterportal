@@ -19,7 +19,13 @@ jobs:
           --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
           --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6, Node.js 24
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6, Node.js 24
+        with:
+          node-version: '24'
+          package-manager-cache: false
       - name: Syntax and isolated checks
         run: |
           set -eu
@@ -70,10 +76,10 @@ jobs:
       - name: WordPress.org package check
         run: |
           set -eu
-          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp
+          php /tmp/wp-cli.phar plugin install plugin-check --version=2.2.0 --activate --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal
           python3 tools/build-package.py /tmp/openmieterportal.zip
           mkdir -p /tmp/omp-package
           python3 -c "import zipfile; zipfile.ZipFile('/tmp/openmieterportal.zip').extractall('/tmp/omp-package')"
           cp -R /tmp/omp-package/mietnivo-tenant-portal /tmp/omp-wp/wp-content/plugins/pcp-package
-          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
+          php /tmp/wp-cli.phar plugin check pcp-package --slug=mietnivo-tenant-portal --format=json --path=/tmp/omp-wp --skip-plugins=mietnivo-tenant-portal --require=/tmp/omp-wp/wp-content/plugins/plugin-check/cli.php > /tmp/pcp-results.raw
           python3 tools/check-plugin-check.py /tmp/pcp-results.raw --baseline=tools/plugin-check-baseline.json
